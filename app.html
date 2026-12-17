@@ -26,7 +26,7 @@
   --accent: #8fd3a0; --on-accent: #0d1a10; --seen: #ffcf7a; --seen-bg: #3d2e0e;
   --common: #8fd3a0; --possible: #f0c060; --lucky: #ff9f9f; --chip: #2a3327; --warn-bg: #3d2e0e; color-scheme: dark } }
 * { box-sizing: border-box }
-html { -webkit-text-size-adjust: 100% }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
 body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); margin: 0; overflow-wrap: anywhere }
 .wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px) }
@@ -93,6 +93,7 @@ a { color: var(--accent) }
 .stats dt { font-size: 13px; color: var(--muted) } .stats dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums }
 details.credits summary { min-height: 44px; display: flex; align-items: center; cursor: pointer }
 .credits p { font-size: 13px; color: var(--muted); margin: 0 0 4px }
+#toast { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9; max-width: 688px; margin: 0 auto; padding: 12px 16px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700; text-align: center }
 @media (max-width: 360px) { .form { grid-template-columns: 1fr } nav button { font-size: 13px } }
 @media (prefers-reduced-motion: no-preference) { .bar > div { transition: width .3s } }
 </style>
@@ -211,6 +212,7 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
   </section>
 </main>
 
+<div id="toast" role="status" hidden></div>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 (function () {
@@ -260,6 +262,9 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
     document.getElementById('bar').style.width = (100 * n / DATA.length) + '%';
   }
 
+  var toastEl = document.getElementById('toast'), toastT;
+  function toast(text) { toastEl.textContent = text; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 4000); }
+
   function describe(x) {
     var bits = [];
     bits.push(x.d + (x.t ? ' ' + x.t : ''));
@@ -279,7 +284,7 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
     r.appendChild(d);
     var del = el('button', 'btn ghost small', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', 'Delete sighting of ' + x.a + ' on ' + x.d);
     del.addEventListener('click', function () {
-      if (del.dataset.sure) { store.s = store.s.filter(function (y) { return y.id !== x.id; }); save(); refresh(); }
+      if (del.dataset.sure) { store.s = store.s.filter(function (y) { return y.id !== x.id; }); save(); refresh(); toast('Deleted: ' + x.a + '.'); }
       else { del.dataset.sure = '1'; del.textContent = 'Tap again'; setTimeout(function () { delete del.dataset.sure; del.textContent = 'Delete'; }, 3000); }
     });
     r.appendChild(del);
@@ -322,6 +327,7 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
       var park = el('select');
       a.parks.split('').concat(['T', 'S', 'N', 'M'].filter(function (x) { return a.parks.indexOf(x) < 0; })).forEach(function (p) { var o = el('option', '', PARKS[p]); o.value = p; park.appendChild(o); });
       var tp = parkFor(today()); park.value = tp || a.parks.charAt(0);
+      date.addEventListener('change', function () { var dp = parkFor(date.value); if (dp) park.value = dp; });
       var num = el('input'); num.type = 'number'; num.min = '1'; num.inputMode = 'numeric'; num.value = 1;
       var place = el('input'); place.type = 'text'; place.placeholder = 'e.g. hippo pool, by the river, kopje near camp';
       var note = el('textarea'); note.rows = 2;
@@ -332,26 +338,26 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
       var gmsg = el('span', 'note', ''); gmsg.setAttribute('aria-live', 'polite');
       gbtn.addEventListener('click', function () {
         if (!navigator.geolocation) { gmsg.textContent = 'This phone gives no location here. Type the place instead.'; return; }
-        gmsg.textContent = 'Finding your position. This can take up to 30 seconds.';
+        gmsg.textContent = 'Finding your position. This can take up to a minute with no signal.';
         navigator.geolocation.getCurrentPosition(function (p) {
           pos = { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lon: Math.round(p.coords.longitude * 1e5) / 1e5 };
           gmsg.textContent = 'Position saved: ' + gpsText(pos) + ' (within ' + Math.round(p.coords.accuracy) + ' m).';
         }, function (err) {
           gmsg.textContent = err.code === 1 ? 'Location is blocked. Allow it for this app in Settings, or type the place.' : 'No position yet. Try again under open sky, or type the place.';
-        }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 });
+        }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 60000 });
       });
       grow.appendChild(gbtn); grow.appendChild(gmsg); f.appendChild(grow);
       field('Note', note, true);
       var row = el('div', 'row full');
       var ok = el('button', 'btn', mine.length ? 'Add another sighting' : 'Seen it'); ok.type = 'submit';
-      var msg = el('span', 'saved', ''); msg.setAttribute('aria-live', 'polite');
-      row.appendChild(ok); row.appendChild(msg); f.appendChild(row);
+      row.appendChild(ok); f.appendChild(row);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var x = { id: uid(), a: a.name, d: date.value || today(), t: time.value || '', p: park.value, n: Math.max(1, Number(num.value) || 1), place: place.value.trim(), note: note.value.trim(), who: store.me || '' };
         if (pos) { x.lat = pos.lat; x.lon = pos.lon; }
         store.s.push(x); save();
-        state.open[a.name] = true; refresh();
+        state.open[a.name] = false; refresh();
+        toast(saveFailed ? 'Could not save on this phone. Storage is full or blocked.' : 'Saved: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '. See it under Log.');
       });
       b.appendChild(f); d.appendChild(b);
     }
@@ -401,7 +407,7 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
     todo.sort(function (a, b) { return order[a.lik] - order[b.lik]; });
     var seenToday = store.s.filter(function (s) { return s.d === x.d; }).length;
     tl.appendChild(el('h2', '', 'Still to find in ' + PARKS[x.park] + ' (' + todo.length + ' of ' + here.length + ')'));
-    tl.appendChild(el('p', 'note', seenToday + ' sightings logged on this day. Common animals are listed first.'));
+    tl.appendChild(el('p', 'note', seenToday + (seenToday === 1 ? ' sighting' : ' sightings') + ' logged on this day. Common animals are listed first.'));
     var lst = el('div', 'list'); todo.forEach(function (a) { lst.appendChild(card(a)); }); tl.appendChild(lst);
     if (!todo.length) tl.appendChild(el('p', 'empty', 'You have seen everything on the list for this park.'));
   }
