@@ -1,0 +1,7 @@
+template.html
+build.py
+fetch.py
+__pycache__/
+.claude/
+CLAUDE.md
+AGENTS.md
