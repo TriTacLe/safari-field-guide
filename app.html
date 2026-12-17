@@ -38,7 +38,12 @@ nav button[aria-current="page"] { color: var(--link); border-bottom-color: var(-
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
 main { padding-block: 16px calc(96px + env(safe-area-inset-bottom, 0px)) }
 h2 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; line-height: 1.25; margin: 28px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--line) }
+h2, .rows > li { scroll-margin-top: 56px }
 h3 { font-size: 1rem; margin: 16px 0 2px }
+.toc { list-style: none; padding: 0; margin: 4px 0 0; columns: 2; column-gap: 16px }
+.toc li { margin: 0; break-inside: avoid }
+.toc button { min-height: 44px; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--link); font-family: var(--sans); font-size: 1rem; text-align: left; cursor: pointer }
+.toc span { color: var(--sub) }
 p { margin: 0 0 8px }
 ul { margin: 0 0 8px; padding-left: 22px } li { margin: 4px 0 }
 a { color: var(--link) }
@@ -81,7 +86,7 @@ td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-spa
 #toast button { min-height: 44px; border: 1px solid var(--bg); border-radius: 2px; background: none; color: var(--bg); font-family: var(--sans); font-size: 1rem; font-weight: 700; padding: 6px 12px; cursor: pointer }
 details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); font-weight: 700 }
 .credits p { font-size: .85rem; color: var(--sub); margin: 0 0 4px }
-@media (max-width: 340px) { .two { grid-template-columns: 1fr } nav button { font-size: .9rem } }
+@media (max-width: 340px) { .toc { columns: 1 } .two { grid-template-columns: 1fr } nav button { font-size: .9rem } }
 </style>
 </head>
 <body>
@@ -147,6 +152,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <h2 style="margin-top:0">How to use it</h2>
     <ul>
       <li id="offline-state">Checking offline copy.</li>
+      <li>This version: /*VERSION*/. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
       <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it.</li>
       <li>Tap the animal's name to read how to recognise it, and to add where you found it, how many, and a note.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
@@ -194,7 +200,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
       <li><b>Sina karanga</b>: no peanuts for me</li>
     </ul>
     <h2>Sources</h2>
-    <p class="sub">"About" texts and photos come from Wikipedia and Wikimedia Commons. How to recognise, where and when, look-alikes, male or female, young and sound are general field-guide knowledge and typical sightings, not guarantees. The list covers the animals a visitor is likely to notice in these four parks. Tanzania has over a thousand bird species, so it is not every one.</p>
+    <p class="sub">"About" texts and photos come from Wikipedia and Wikimedia Commons. How to recognise, where and when, look-alikes, male or female, young and sound are general field-guide knowledge and typical sightings, not guarantees. Some Swahili names are the general word for the family, for example Tai for eagles and vultures, Bundi for owls and Hua for doves. The list covers the animals a visitor is likely to notice in these four parks. Tanzania has over a thousand bird species, so it is not every one.</p>
     <details class="credits"><summary>Photo credits and licences</summary><div id="credits"></div></details>
   </section>
 </main>
@@ -393,9 +399,19 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
       by[a.group].push(a); n++;
     });
     if (!n) { list.appendChild(el('p', 'empty', 'No animals match. Clear the search, or pick All places.')); return; }
-    var order = { c: 0, l: 1, r: 2 };
+    var order = { c: 0, l: 1, r: 2 }, heads = [];
+    if (!q && groups.length > 1) {
+      var th = el('h2', '', 'Groups'); th.id = 'toc-h'; list.appendChild(th);
+      var toc = el('ul', 'toc'); toc.setAttribute('aria-labelledby', 'toc-h');
+      groups.forEach(function (g, i) {
+        var li = el('li'), got = by[g].filter(function (a) { return isSeen(a.name); }).length;
+        var b = btn('', g + ' ', function () { heads[i].scrollIntoView(); heads[i].focus({ preventScroll: true }); });
+        b.appendChild(el('span', '', '(' + got + ' of ' + by[g].length + ')')); li.appendChild(b); toc.appendChild(li);
+      });
+      list.appendChild(toc);
+    }
     groups.forEach(function (g) {
-      list.appendChild(el('h2', '', g));
+      var h = el('h2', '', g); h.tabIndex = -1; heads.push(h); list.appendChild(h);
       var ul = el('ul', 'rows'); by[g].sort(function (a, b) { return order[a.lik] - order[b.lik]; }).forEach(function (a) { ul.appendChild(row(a)); }); list.appendChild(ul);
     });
   }
@@ -514,6 +530,9 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 
   var os = document.getElementById('offline-state');
   if ('serviceWorker' in navigator) {
+    var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
+    function swap() { var t = document.activeElement && document.activeElement.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') setTimeout(swap, 5000); else location.reload(); }
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadSW && !reloaded) { reloaded = true; swap(); } });
     navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
       os.textContent = 'Offline copy saved on this phone. It opens with no signal.';
     }, function () { os.textContent = 'Could not save an offline copy. Reload once with internet.'; });
