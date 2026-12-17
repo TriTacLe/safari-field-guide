@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Safari Field Guide</title>
-<meta name="theme-color" content="#23603a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Safari Guide">
@@ -13,186 +14,173 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(ah-400.woff2) format("woff2") }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(ah-700.woff2) format("woff2") }
 :root {
-  --bg: #f2f4ec; --surface: #ffffff; --fg: #1a2117; --muted: #4f5a49; --line: #cfd6c4;
-  --accent: #23603a; --on-accent: #ffffff; --seen: #8a4b00; --seen-bg: #fdecc8;
-  --common: #23603a; --possible: #7a5200; --lucky: #8f2f2f; --chip: #e4e9da; --warn-bg: #fff3d6;
-  --font: "Atkinson Hyperlegible", "Helvetica Neue", sans-serif;
+  --bg: #fff; --fg: #202122; --sub: #54595d; --link: #36c; --line: #c8ccd1; --ctl: #72777d;
+  --soft: #f8f9fa; --ok: #177860; --warnbg: #fdf2d5; --warnline: #987027;
+  --sans: -apple-system, "Helvetica Neue", Helvetica, sans-serif;
+  --serif: Georgia, Times, serif;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg: #121711; --surface: #1c231a; --fg: #e8ecdf; --muted: #b3bca8; --line: #364032;
-  --accent: #8fd3a0; --on-accent: #0d1a10; --seen: #ffcf7a; --seen-bg: #3d2e0e;
-  --common: #8fd3a0; --possible: #f0c060; --lucky: #ff9f9f; --chip: #2a3327; --warn-bg: #3d2e0e; color-scheme: dark } }
+  --bg: #101418; --fg: #eaecf0; --sub: #a2a9b1; --link: #88a3e8; --line: #54595d; --ctl: #a2a9b1;
+  --soft: #202122; --ok: #2cb491; --warnbg: #453217; --warnline: #fecc44; color-scheme: dark } }
 * { box-sizing: border-box }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
-body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); margin: 0; overflow-wrap: anywhere }
+@supports (font: -apple-system-body) { html { font: -apple-system-body } }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 1rem; line-height: 1.5; margin: 0; overflow-wrap: anywhere }
 .wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px) }
-header .wrap { padding-block: 10px 0 }
-h1 { font-size: 20px; margin: 0; line-height: 1.2 }
-.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin: 2px 0 8px }
-.bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden }
-.bar > div { height: 100%; background: var(--accent); width: 0 }
-nav { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 8px }
-nav button { min-height: 44px; min-width: 0; padding: 0 2px; border: 0; background: none; color: var(--muted); font: 700 14px var(--font); border-bottom: 3px solid transparent; cursor: pointer }
-nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent) }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-main { padding-block: 16px calc(48px + env(safe-area-inset-bottom, 0px)) }
-.controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px }
-input[type=search], input[type=text], input[type=date], input[type=time], input[type=number], select, textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; font: 16px var(--font); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; -webkit-appearance: none; appearance: none }
+header { padding-top: calc(12px + env(safe-area-inset-top, 0px)) }
+h1 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.2; margin: 0 }
+.count { color: var(--sub); margin: 2px 0 8px }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px) }
+nav .wrap { display: flex }
+nav button { flex: 1; min-height: 48px; min-width: 0; padding: 0 2px; border: 0; background: none; color: var(--sub); font-family: var(--sans); font-size: 1rem; font-weight: 700; border-bottom: 3px solid transparent; cursor: pointer }
+nav button[aria-current="page"] { color: var(--link); border-bottom-color: var(--link) }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
+main { padding-block: 16px calc(96px + env(safe-area-inset-bottom, 0px)) }
+h2 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; line-height: 1.25; margin: 28px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--line) }
+h3 { font-size: 1rem; margin: 16px 0 2px }
+p { margin: 0 0 8px }
+ul { margin: 0 0 8px; padding-left: 22px } li { margin: 4px 0 }
+a { color: var(--link) }
+.sub { color: var(--sub) }
+label { display: block; font-weight: 700; margin: 12px 0 4px }
+input[type=search], input[type=text], input[type=date], input[type=time], input[type=number], select, textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; font-family: var(--sans); font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--ctl); border-radius: 2px }
+textarea { resize: vertical }
 .chips { display: flex; flex-wrap: wrap; gap: 8px }
-.chips button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 400 15px var(--font); cursor: pointer }
-.chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
-h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 24px 0 8px }
-.list { display: flex; flex-direction: column; gap: 8px }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
-.card.is-seen { border-color: var(--seen) }
-.card summary { display: flex; gap: 12px; align-items: center; padding: 8px; cursor: pointer; list-style: none; min-height: 76px }
-.card summary::-webkit-details-marker { display: none }
-.thumb { width: 80px; height: 60px; flex: none; border-radius: 6px; object-fit: cover; background: var(--chip) }
-.who { min-width: 0; flex: 1 }
-.who b { display: block; font-size: 16px; line-height: 1.25 }
-.who span { font-size: 14px; color: var(--muted) }
-.lik { font-size: 13px; font-weight: 700 }
-.lik.c { color: var(--common) } .lik.l { color: var(--possible) } .lik.r { color: var(--lucky) }
-.tick { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 20px; color: transparent }
-.is-seen .tick { background: var(--seen-bg); border-color: var(--seen); color: var(--seen) }
-.body { padding: 4px 12px 14px; border-top: 1px solid var(--line) }
-.body img { width: 100%; max-width: 320px; height: auto; border-radius: 8px; display: block; margin: 10px 0 }
-.body h3 { font-size: 14px; margin: 12px 0 2px; color: var(--muted) }
+.chips button, .btn { min-height: 44px; padding: 6px 14px; border-radius: 2px; border: 1px solid var(--ctl); background: var(--soft); color: var(--fg); font-family: var(--sans); font-size: 1rem; font-weight: 700; cursor: pointer }
+.chips button[aria-pressed="true"], .btn.main { background: var(--link); border-color: var(--link); color: var(--bg) }
+.btn.plain { background: none; border-color: transparent; color: var(--link); padding-inline: 8px }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px }
+.rows { list-style: none; margin: 0; padding: 0 }
+.rows > li { margin: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px }
+.open { display: flex; gap: 12px; align-items: center; min-height: 76px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0 }
+.open img { width: 72px; height: 54px; flex: none; object-fit: cover; background: var(--soft) }
+.open b, .open span { display: block }
+.open .sub { font-size: .9rem }
+.open .seenline { font-size: .9rem; color: var(--ok); font-weight: 700 }
+.tick { width: 48px; height: 48px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: transparent; font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 }
+.tick[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: var(--bg) }
+.body { grid-column: 1 / -1; padding: 4px 0 20px }
+.body > img { width: 100%; max-width: 320px; height: auto; display: block; margin: 4px 0 8px }
 .body p { margin: 0 }
-.parks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
-.parks span { background: var(--chip); border-radius: 12px; padding: 2px 10px; font-size: 13px }
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding: 12px; background: var(--bg); border-radius: 8px }
-.form label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; min-width: 0 }
-.form .full { grid-column: 1 / -1 }
-.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
-.btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 700 16px var(--font); cursor: pointer }
-.btn.ghost { background: none; color: var(--fg); border-color: var(--line) }
-.btn.small { font-size: 14px; padding: 0 12px }
-.saved { font-size: 14px; color: var(--seen); font-weight: 700 }
-a { color: var(--accent) }
-.day, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px }
-.day h3, .panel h3 { margin: 0 0 6px; font-size: 17px }
-.day dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px }
-.day dt { color: var(--muted) } .day dd { margin: 0; min-width: 0 }
-.day.today { border-color: var(--accent); border-width: 2px }
-.panel ul { margin: 0; padding-left: 20px } .panel li { margin: 4px 0 }
-.panel.warn { background: var(--warn-bg); border-color: var(--seen) }
-.note { font-size: 14px; color: var(--muted) }
-.empty { color: var(--muted); padding: 24px 0; text-align: center }
-.sight { border-top: 1px solid var(--line); padding: 10px 0; display: flex; gap: 10px; align-items: flex-start }
-.sight:first-child { border-top: 0 }
-.sight div { flex: 1; min-width: 0 }
-.sight b { display: block }
-.sight span { display: block; font-size: 14px; color: var(--muted) }
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0 }
-.stats div { background: var(--bg); border-radius: 8px; padding: 8px 10px }
-.stats dt { font-size: 13px; color: var(--muted) } .stats dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums }
-details.credits summary { min-height: 44px; display: flex; align-items: center; cursor: pointer }
-.credits p { font-size: 13px; color: var(--muted); margin: 0 0 4px }
-#toast { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9; max-width: 688px; margin: 0 auto; padding: 12px 16px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700; text-align: center }
-@media (max-width: 360px) { .form { grid-template-columns: 1fr } nav button { font-size: 13px } }
-@media (prefers-reduced-motion: no-preference) { .bar > div { transition: width .3s } }
+.sight { border-top: 1px solid var(--line); padding: 8px 0 }
+h2 + .sight { border-top: 0 }
+.sight b, .sight span { display: block }
+.sight span { color: var(--sub) }
+.form { margin-top: 16px; padding: 4px 12px 14px; background: var(--soft); border: 1px solid var(--line) }
+.form h3 { margin-top: 12px }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px }
+.box { background: var(--warnbg); border: 1px solid var(--warnline); padding: 12px; margin-bottom: 16px }
+.box h2 { border: 0; margin: 0 0 4px; padding: 0; font-family: var(--sans); font-size: 1rem; font-weight: 700 }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: top }
+td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0 }
+.empty { color: var(--sub); padding: 24px 0 }
+#toast { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9; max-width: 696px; margin: 0 auto; padding: 10px 14px; border-radius: 2px; background: var(--fg); color: var(--bg); font-weight: 700 }
+#toast .btnrow { margin-top: 4px }
+#toast button { min-height: 44px; border: 1px solid var(--bg); border-radius: 2px; background: none; color: var(--bg); font-family: var(--sans); font-size: 1rem; font-weight: 700; padding: 6px 12px; cursor: pointer }
+details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); font-weight: 700 }
+.credits p { font-size: .85rem; color: var(--sub); margin: 0 0 4px }
+@media (max-width: 340px) { .two { grid-template-columns: 1fr } nav button { font-size: .9rem } }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>Safari Field Guide</h1>
+    <h1>Safari field guide</h1>
     <p class="count" id="count" aria-live="polite"></p>
-    <div class="bar" aria-hidden="true"><div id="bar"></div></div>
-    <nav role="tablist" aria-label="Sections">
-      <button role="tab" id="tab-today" data-tab="today" aria-selected="true">Today</button>
-      <button role="tab" id="tab-guide" data-tab="guide" aria-selected="false">Animals</button>
-      <button role="tab" id="tab-log" data-tab="log" aria-selected="false">Log</button>
-      <button role="tab" id="tab-days" data-tab="days" aria-selected="false">Days</button>
-      <button role="tab" id="tab-more" data-tab="more" aria-selected="false">More</button>
-    </nav>
   </div>
 </header>
+<nav aria-label="Sections"><div class="wrap">
+  <button id="tab-guide" data-tab="guide">Animals</button>
+  <button id="tab-log" data-tab="log">My list</button>
+  <button id="tab-places" data-tab="places">Places</button>
+  <button id="tab-help" data-tab="help">Help</button>
+</div></nav>
 
 <main class="wrap">
-  <section id="today">
-    <div class="panel warn" id="install" hidden>
-      <h3>Install this first</h3>
+  <section id="guide">
+    <div class="box" id="install" hidden>
+      <h2>Install this first</h2>
       <p>To use it with no signal on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>. Open it from the Home Screen icon once while you still have internet.</p>
-      <p class="note">Sightings you save in Safari do not move to the Home Screen app, so install before you start ticking.</p>
-      <p style="margin:10px 0 0"><button class="btn ghost small" id="install-hide">Hide this</button></p>
+      <p>Ticks you save in Safari do not move to the Home Screen app, so install before you start.</p>
+      <button class="btn" id="install-hide">Hide this</button>
     </div>
-    <div id="today-day"></div>
-    <div id="today-list"></div>
-  </section>
-
-  <section id="guide" hidden>
-    <div class="controls">
-      <input type="search" id="q" placeholder="Search name or Swahili name" aria-label="Search animals">
-      <div class="chips" id="parkchips" role="group" aria-label="Filter by park">
-        <button data-park="" aria-pressed="true">All parks</button>
-        <button data-park="T" aria-pressed="false">Tarangire</button>
-        <button data-park="S" aria-pressed="false">Serengeti</button>
-        <button data-park="N" aria-pressed="false">Ngorongoro</button>
-        <button data-park="M" aria-pressed="false">Manyara</button>
-      </div>
-      <div class="chips" role="group" aria-label="Filter by status">
-        <button id="f-unseen" aria-pressed="false">Not seen yet</button>
-        <button id="f-seen" aria-pressed="false">Seen</button>
-        <button id="f-common" aria-pressed="false">Common only</button>
-      </div>
+    <label id="where-l" style="margin-top:0">Where are you now?</label>
+    <div class="chips" id="parkchips" role="group" aria-labelledby="where-l">
+      <button data-park="" aria-pressed="true">All places</button>
+      <button data-park="T" aria-pressed="false">Tarangire</button>
+      <button data-park="S" aria-pressed="false">Serengeti</button>
+      <button data-park="N" aria-pressed="false">Ngorongoro</button>
+      <button data-park="M" aria-pressed="false">Manyara</button>
     </div>
+    <label for="q">Find an animal</label>
+    <input type="search" id="q" placeholder="Name or Swahili name" autocomplete="off">
+    <div class="chips" style="margin-top:12px">
+      <button id="f-unseen" aria-pressed="false">Hide the ones I have seen</button>
+    </div>
+    <p class="sub" style="margin-top:12px" id="hint">Tap the box to tick an animal. Tap the name to read about it or add where you found it.</p>
     <div id="list"></div>
   </section>
 
   <section id="log" hidden>
-    <div class="panel"><h3>Totals</h3><dl class="stats" id="stats"></dl></div>
-    <div class="panel"><h3>Share with the family</h3>
-      <label class="note" for="me">Your name, shown on your sightings</label>
-      <input type="text" id="me" autocomplete="given-name" placeholder="Your name" style="margin:4px 0 10px">
-      <div class="row"><button class="btn" id="share">Send my sightings</button><button class="btn ghost" id="astext">Copy as readable text</button><span class="saved" id="sharemsg" aria-live="polite"></span></div>
-      <p class="note" style="margin:10px 0 4px">Got a code from someone else? Paste it here. Their sightings are added to yours; nothing is removed.</p>
-      <textarea id="incode" rows="3" aria-label="Paste a sightings code"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn ghost" id="import">Add their sightings</button><span class="saved" id="importmsg" aria-live="polite"></span></div>
-      <textarea id="outcode" rows="4" readonly aria-label="Your sightings code" hidden style="margin-top:10px"></textarea>
-    </div>
+    <h2 style="margin-top:0">Seen so far</h2>
+    <p id="logsum"></p>
+    <table id="stats"></table>
     <div id="loglist"></div>
+    <h2>Share with the family</h2>
+    <p>Send your list to someone. They paste it here in their own app and your sightings are added to theirs. It is also your backup.</p>
+    <label for="me">Your name, shown on your sightings</label>
+    <input type="text" id="me" autocomplete="given-name">
+    <div class="btnrow"><button class="btn main" id="share">Send my list</button><button class="btn" id="astext">Copy as plain text</button></div>
+    <p id="sharemsg" role="status" style="margin-top:8px"></p>
+    <textarea id="outcode" rows="4" readonly aria-label="Your list as text" hidden></textarea>
+    <label for="incode">Paste a list someone sent you</label>
+    <textarea id="incode" rows="3"></textarea>
+    <div class="btnrow"><button class="btn" id="import">Add their sightings</button></div>
+    <p id="importmsg" role="status" style="margin-top:8px"></p>
   </section>
 
-  <section id="days" hidden></section>
+  <section id="places" hidden></section>
 
-  <section id="more" hidden>
-    <div class="panel"><h3>Offline use</h3><ul>
+  <section id="help" hidden>
+    <h2 style="margin-top:0">How to use it</h2>
+    <ul>
       <li id="offline-state">Checking offline copy.</li>
-      <li>iPhone: add it to the Home Screen from Safari's Share menu and always open it from that icon.</li>
-      <li>Sightings are saved on this phone only. Send them to someone under Log now and then as a backup.</li>
-      <li>"Use my location" works without signal, but it needs a view of the sky and can take half a minute.</li>
-    </ul></div>
-    <div class="panel"><h3>In the car</h3><ul>
+      <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it.</li>
+      <li>Tap the animal's name to read how to recognise it, and to add where you found it, how many, and a note.</li>
+      <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
+      <li>Everything is saved on this phone only. Send your list to someone under My list now and then as a backup.</li>
+    </ul>
+    <h2>In the car</h2>
+    <ul>
       <li>Stay in the car unless the guide says you can get out.</li>
       <li>Keep quiet near animals and do not stand up suddenly in the roof hatch.</li>
       <li>Never feed or call animals.</li>
       <li>Tell the guide what you most want to see. Guides share sightings by radio.</li>
-      <li>In a shared car, ask to rotate seats each day.</li>
       <li>Where vultures circle or land, a kill and predators are often close.</li>
-    </ul></div>
-    <div class="panel"><h3>At camp</h3><ul>
+    </ul>
+    <h2>At camp</h2>
+    <ul>
       <li>Public campsites in the Serengeti and on the crater rim have no fences. Animals walk through at night.</li>
       <li>After dark, use a headlamp and do not walk alone. Go to the toilet before bed.</li>
       <li>Keep the tent zipped and keep no food inside it.</li>
       <li>The crater rim is cold and wet at night. Wear a fleece, warm trousers, socks and a hat to bed.</li>
       <li>Vervet monkeys and baboons steal food at picnic sites. Keep bags closed.</li>
-    </ul></div>
-    <div class="panel"><h3>Food</h3><ul>
+    </ul>
+    <h2>Food</h2>
+    <ul>
       <li>If you have an allergy, tell the cook on day one and again at each camp.</li>
       <li>Ask what the cooking oil is if you are unsure.</li>
       <li>Keep your own safe snacks in the day bag.</li>
-    </ul></div>
-    <div class="panel"><h3>Tipping</h3><ul>
+    </ul>
+    <h2>Tipping</h2>
+    <ul>
       <li>Tips are normally not in the price. A common guideline is USD 20 per traveller per day, shared between guide and cook.</li>
       <li>Give it on the last day, in an envelope if you have one.</li>
-    </ul></div>
-    <div class="panel"><h3>Swahili you will use</h3><ul>
+    </ul>
+    <h2>Swahili you will use</h2>
+    <ul>
       <li><b>Jambo / Habari</b>: hello / how are you</li>
       <li><b>Nzuri</b>: good, fine</li>
       <li><b>Asante (sana)</b>: thank you (very much)</li>
@@ -204,11 +192,10 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
       <li><b>Twende</b>: let's go</li>
       <li><b>Maji</b>: water</li>
       <li><b>Sina karanga</b>: no peanuts for me</li>
-    </ul></div>
-    <div class="panel"><h3>Sources</h3>
-      <p class="note">"About" texts and photos come from Wikipedia and Wikimedia Commons. How to recognise, where and when, look-alikes, male or female, young and sound are general field-guide knowledge and typical sightings, not guarantees. Weather is the Open-Meteo forecast read on 16 Dec 2026.</p>
-      <details class="credits"><summary>Photo credits and licences</summary><div id="credits"></div></details>
-    </div>
+    </ul>
+    <h2>Sources</h2>
+    <p class="sub">"About" texts and photos come from Wikipedia and Wikimedia Commons. How to recognise, where and when, look-alikes, male or female, young and sound are general field-guide knowledge and typical sightings, not guarantees. The list covers the animals a visitor is likely to notice in these four parks. Tanzania has over a thousand bird species, so it is not every one.</p>
+    <details class="credits"><summary>Photo credits and licences</summary><div id="credits"></div></details>
   </section>
 </main>
 
@@ -219,25 +206,25 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
   var DATA = JSON.parse(document.getElementById('data').textContent);
   var BYNAME = {}; DATA.forEach(function (a) { BYNAME[a.name] = a; });
   var PARKS = { T: 'Tarangire', S: 'Serengeti', N: 'Ngorongoro', M: 'Manyara' };
-  var LIK = { c: 'Common', l: 'Possible', r: 'Lucky' };
-  var DAYS = [
-    { d: '2026-12-17', t: 'Thu 17 Dec', park: 'T', name: 'Tarangire', route: 'Arusha to Tarangire, 128 km, about 2.5 h. After the game drive, 88 km (about 2 h) to Mto wa Mbu.', sleep: 'Lodge in Mto wa Mbu', wx: '19 to 28 C. Rain likely, light.', look: 'Big elephant herds, baobab trees, giraffe, impala, dik-dik, yellow-collared lovebirds. Wear light colours: tsetse flies like dark blue and black.', when: 'Elephants come to the river around midday. Cats are easiest early and late.' },
-    { d: '2026-12-18', t: 'Fri 18 Dec', park: 'S', name: 'Serengeti', route: 'Mto wa Mbu to Seronera, 194 km, about 5 h of driving plus game viewing on the way. Longest day, bumpy road.', sleep: 'Public campsite at Seronera (tent)', wx: '18 to 27 C. Heavy rain likely.', look: 'Lions on the kopjes, leopards in trees by the Seronera River, cheetah on the plains, hyena, topi.', when: 'You arrive in the afternoon: scan the kopjes and river trees on the way in.' },
-    { d: '2026-12-19', t: 'Sat 19 Dec', park: 'S', name: 'Serengeti, full day', route: 'Game drives all day from camp. Early breakfast.', sleep: 'Public campsite at Seronera (tent)', wx: '18 to 27 C. Some rain possible.', look: 'Big cats, hippo pool, crocodiles. Ask the guide where the migration herds are; in December they are usually further south.', when: 'Dawn to 09:00 is best for cats on the move. Midday: hippo pool and birds. From 16:00 cats get up again.' },
-    { d: '2026-12-20', t: 'Sun 20 Dec', park: 'N', name: 'Serengeti to Ngorongoro', route: 'Seronera to the crater rim, 129 km, about 3.5 h with game viewing. A Maasai village visit is often offered.', sleep: 'Campsite on the crater rim (tent, cold)', wx: 'Rim 12 to 20 C in the day, colder at night. Wet.', look: 'Gazelles and cheetah on the short-grass plains, giraffe near the rim road, augur buzzard.', when: 'Morning drive out of Seronera is the last chance for leopard.' },
-    { d: '2026-12-21', t: 'Mon 21 Dec', park: 'N', name: 'Ngorongoro Crater', route: 'Down into the crater early, game drive on the floor, then 67 km (about 1.5 h) to Mto wa Mbu.', sleep: 'Lodge in Mto wa Mbu', wx: '10 to 21 C. Driest day of the trip.', look: 'Black rhino (best chance of the trip), lions, hyena, flamingos on the lake, crowned cranes, old bull elephants. No giraffe or impala in the crater.', when: 'Rhino are easiest in the first hours on the open floor. Hyena and lions near the lake in the morning.' },
-    { d: '2026-12-22', t: 'Tue 22 Dec', park: 'M', name: 'Lake Manyara', route: 'Game drive in Manyara, then Arusha (113 km, 2 h) and on to Moshi (80 km, 1.5 h).', sleep: 'Moshi', wx: '20 to 30 C. Rain likely in the afternoon.', look: 'Huge baboon troops, blue monkeys in the forest, hippo pool, flamingos, pelicans, storks.', when: 'Forest monkeys first, then the hippo pool and lake shore birds.' }
+  var LIK = { c: 'common', l: 'possible', r: 'lucky to see' };
+  var PLACES = [
+    { k: 'M', name: 'Lake Manyara', look: 'Huge baboon troops, blue monkeys in the forest, the hippo pool, flamingos, pelicans and storks on the lake.', when: 'Forest monkeys first, then the hippo pool and the lake shore birds.', know: 'A small park. The forest is by the gate and the lake is further in.' },
+    { k: 'S', name: 'Serengeti', look: 'Lions on the kopjes, leopards in trees by the Seronera River, cheetah on the plains, hyena, topi, the hippo pool and crocodiles. Ask the guide where the migration herds are. In December they are usually further south.', when: 'Dawn to 09:00 is best for cats on the move. Midday is for the hippo pool and birds. From 16:00 the cats get up again.', know: 'A long, bumpy drive in. The public campsite at Seronera has no fence.' },
+    { k: 'N', name: 'Ngorongoro Crater', look: 'Black rhino (best chance of the trip), lions, hyena, flamingos on the lake, crowned cranes, old bull elephants.', when: 'Rhino are easiest in the first hours on the open crater floor. Hyena and lions are near the lake in the morning.', know: 'There are no giraffe and no impala inside the crater. The rim is cold and wet at night.' },
+    { k: 'T', name: 'Tarangire', look: 'Big elephant herds, baobab trees, giraffe, impala, dik-dik, yellow-collared lovebirds, ashy starlings.', when: 'Elephants come to the river around midday. Cats are easiest early and late.', know: 'Wear light colours. Tsetse flies like dark blue and black.' }
   ];
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var KEY = 'safari-v2', OLDKEY = 'safari-sightings-v1';
-  var store = { v: 2, me: '', hideInstall: false, s: [] };
+  var store = { v: 2, me: '', hideInstall: false, place: '', s: [] };
   function pad(n) { return String(n).padStart(2, '0'); }
   function today() { var n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
   function nowTime() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+  function nice(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return d; var x = new Date(+m[1], +m[2] - 1, +m[3]); return WD[x.getDay()] + ' ' + (+m[3]) + ' ' + MO[x.getMonth()]; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) { var o = JSON.parse(raw); if (o && Array.isArray(o.s)) { store = o; return; } }
+      if (raw) { var o = JSON.parse(raw); if (o && Array.isArray(o.s)) { store = o; if (!PARKS[store.place]) store.place = ''; return; } }
       var old = JSON.parse(localStorage.getItem(OLDKEY) || 'null');
       if (old) Object.keys(old).forEach(function (k) { var r = old[k]; if (BYNAME[k]) store.s.push({ id: uid(), a: k, d: r.date || today(), t: '', p: r.park || '', n: r.count || 1, place: '', note: r.note || '', who: '' }); });
     } catch (e) {}
@@ -248,229 +235,223 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function sightingsOf(name) { return store.s.filter(function (x) { return x.a === name; }); }
   function isSeen(name) { for (var i = 0; i < store.s.length; i++) if (store.s[i].a === name) return true; return false; }
-  function tripDay() { var t = today(); if (t <= DAYS[0].d) return DAYS[0]; for (var i = 0; i < DAYS.length; i++) if (DAYS[i].d === t) return DAYS[i]; return DAYS[DAYS.length - 1]; }
-  function parkFor(date) { for (var i = 0; i < DAYS.length; i++) if (DAYS[i].d === date) return DAYS[i].park; return ''; }
 
-  var state = { q: '', park: '', unseen: false, seenOnly: false, common: false, open: {}, tab: 'today' };
+  var state = { q: '', unseen: false, open: {}, edit: {}, tab: 'guide' };
 
   function updateCount() {
     var n = 0, b5 = 0;
     DATA.forEach(function (a) { if (isSeen(a.name)) { n++; if (a.group === 'Big Five') b5++; } });
     document.getElementById('count').textContent = n + ' of ' + DATA.length + ' seen. Big Five: ' + b5 + ' of 5.' + (saveFailed ? ' Could not save on this phone.' : '');
-    document.getElementById('bar').style.width = (100 * n / DATA.length) + '%';
   }
 
   var toastEl = document.getElementById('toast'), toastT;
-  function toast(text) { toastEl.textContent = text; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 4000); }
+  function toast(text, actions) {
+    toastEl.textContent = ''; toastEl.appendChild(el('div', '', text));
+    if (actions) { var r = el('div', 'btnrow'); actions.forEach(function (a) { r.appendChild(btn('', a[0], function () { toastEl.hidden = true; a[1](); })); }); toastEl.appendChild(r); }
+    toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, actions ? 8000 : 4000);
+  }
 
   function describe(x) {
-    var bits = [];
-    bits.push(x.d + (x.t ? ' ' + x.t : ''));
+    var bits = [nice(x.d) + (x.t ? ' ' + x.t : '')];
     if (PARKS[x.p]) bits.push(PARKS[x.p]);
     if (x.place) bits.push(x.place);
     if (x.who) bits.push('by ' + x.who);
     return bits.join(', ');
   }
   function gpsText(x) { return x.lat == null ? '' : Math.abs(x.lat).toFixed(5) + (x.lat < 0 ? ' S' : ' N') + ', ' + Math.abs(x.lon).toFixed(5) + (x.lon < 0 ? ' W' : ' E'); }
+  function remove(id) { store.s = store.s.filter(function (y) { return y.id !== id; }); save(); }
 
   function sightRow(x, withName) {
-    var r = el('div', 'sight'), d = el('div'), a = BYNAME[x.a];
-    d.appendChild(el('b', '', (withName ? x.a + (a ? ' (' + a.sw + ')' : '') + ', ' : '') + (x.n > 1 ? x.n + ' seen' : '1 seen')));
-    d.appendChild(el('span', '', describe(x)));
-    if (x.note) d.appendChild(el('span', '', x.note));
-    if (x.lat != null) { var g = el('span', '', 'GPS ' + gpsText(x) + ' '); var l = el('a', '', 'map'); l.href = 'https://maps.google.com/?q=' + x.lat + ',' + x.lon; l.target = '_blank'; l.rel = 'noopener'; g.appendChild(l); d.appendChild(g); }
-    r.appendChild(d);
-    var del = el('button', 'btn ghost small', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', 'Delete sighting of ' + x.a + ' on ' + x.d);
-    del.addEventListener('click', function () {
-      if (del.dataset.sure) { store.s = store.s.filter(function (y) { return y.id !== x.id; }); save(); refresh(); toast('Deleted: ' + x.a + '.'); }
-      else { del.dataset.sure = '1'; del.textContent = 'Tap again'; setTimeout(function () { delete del.dataset.sure; del.textContent = 'Delete'; }, 3000); }
+    var r = el('div', 'sight'), a = BYNAME[x.a];
+    r.appendChild(el('b', '', (withName ? x.a + (a && a.sw ? ' (' + a.sw + ')' : '') + ', ' : '') + x.n + ' seen'));
+    r.appendChild(el('span', '', describe(x)));
+    if (x.note) r.appendChild(el('span', '', x.note));
+    if (x.lat != null) { var g = el('span', '', 'GPS ' + gpsText(x) + ' '); var l = el('a', '', 'map'); l.href = 'https://maps.google.com/?q=' + x.lat + ',' + x.lon; l.target = '_blank'; l.rel = 'noopener'; g.appendChild(l); r.appendChild(g); }
+    var row = el('div', 'btnrow'); row.style.marginTop = '4px';
+    var ed = btn('btn', 'Change', function () { openEdit(x); }); ed.setAttribute('aria-label', 'Change sighting of ' + x.a + ' on ' + nice(x.d));
+    var del = btn('btn', 'Delete', function () {
+      if (del.dataset.sure) { remove(x.id); refresh(); toast('Deleted: ' + x.a + '.'); }
+      else { del.dataset.sure = '1'; del.textContent = 'Tap again to delete'; setTimeout(function () { delete del.dataset.sure; del.textContent = 'Delete'; }, 4000); }
     });
-    r.appendChild(del);
+    del.setAttribute('aria-label', 'Delete sighting of ' + x.a + ' on ' + nice(x.d));
+    row.appendChild(ed); row.appendChild(del); r.appendChild(row);
     return r;
   }
 
-  function card(a) {
-    var d = el('details', 'card' + (isSeen(a.name) ? ' is-seen' : ''));
-    d.open = !!state.open[a.name];
-    d.addEventListener('toggle', function () { state.open[a.name] = d.open; if (d.open && !d.dataset.built) build(); });
-    var s = el('summary');
-    var th = el('img', 'thumb'); th.src = a.img; th.alt = ''; th.loading = 'lazy'; th.width = 80; th.height = 60; s.appendChild(th);
-    var w = el('div', 'who');
-    w.appendChild(el('b', '', a.name));
-    w.appendChild(el('span', '', a.sw + ', '));
-    w.lastChild.appendChild(el('span', 'lik ' + a.lik, LIK[a.lik]));
-    s.appendChild(w);
-    var t = el('span', 'tick', '✓'); t.setAttribute('role', 'img'); t.setAttribute('aria-label', isSeen(a.name) ? 'Seen' : 'Not seen yet'); s.appendChild(t);
-    d.appendChild(s);
-    function build() {
-      d.dataset.built = '1';
-      var b = el('div', 'body');
-      var im = el('img'); im.src = a.img; im.alt = a.name; im.width = 320; im.height = 240; b.appendChild(im);
-      var pk = el('div', 'parks'); a.parks.split('').forEach(function (p) { pk.appendChild(el('span', '', PARKS[p])); }); b.appendChild(pk);
-      [['How to recognise it', a.id], ['Where and when', a.where], ['Look-alikes', a.tell], ['Male or female', a.sexes], ['Young', a.young], ['Sound', a.sound]].forEach(function (r) {
-        if (r[1]) { b.appendChild(el('h3', '', r[0])); b.appendChild(el('p', '', r[1])); }
-      });
-      if (a.extract) {
-        b.appendChild(el('h3', '', 'About'));
-        var p = el('p', '', a.extract + ' ');
-        var l = el('a', '', 'Wikipedia'); l.href = a.page; l.target = '_blank'; l.rel = 'noopener'; p.appendChild(l); b.appendChild(p);
-      }
-      var mine = sightingsOf(a.name);
-      if (mine.length) { b.appendChild(el('h3', '', 'Sightings (' + mine.length + ')')); mine.forEach(function (x) { b.appendChild(sightRow(x, false)); }); }
+  function openEdit(x) {
+    state.open[x.a] = true; state.edit[x.a] = x.id;
+    if (state.tab !== 'guide') show('guide'); else renderGuide();
+    var f = document.getElementById('form-' + x.id);
+    if (f) { f.scrollIntoView({ block: 'center' }); var p = f.querySelector('input[type=text]'); if (p) p.focus({ preventScroll: true }); }
+  }
 
-      var f = el('form', 'form'), pos = null;
-      function field(label, input, full) { var lb = el('label', full ? 'full' : '', label); lb.appendChild(input); f.appendChild(lb); return input; }
-      var date = el('input'); date.type = 'date'; date.value = today();
-      var time = el('input'); time.type = 'time'; time.value = nowTime();
-      var park = el('select');
-      a.parks.split('').concat(['T', 'S', 'N', 'M'].filter(function (x) { return a.parks.indexOf(x) < 0; })).forEach(function (p) { var o = el('option', '', PARKS[p]); o.value = p; park.appendChild(o); });
-      var tp = parkFor(today()); park.value = tp || a.parks.charAt(0);
-      date.addEventListener('change', function () { var dp = parkFor(date.value); if (dp) park.value = dp; });
-      var num = el('input'); num.type = 'number'; num.min = '1'; num.inputMode = 'numeric'; num.value = 1;
-      var place = el('input'); place.type = 'text'; place.placeholder = 'e.g. hippo pool, by the river, kopje near camp';
-      var note = el('textarea'); note.rows = 2;
-      field('Date', date); field('Time', time); field('Park', park); field('How many', num);
-      field('Where did you find it', place, true);
-      var grow = el('div', 'row full');
-      var gbtn = el('button', 'btn ghost', 'Use my location'); gbtn.type = 'button';
-      var gmsg = el('span', 'note', ''); gmsg.setAttribute('aria-live', 'polite');
-      gbtn.addEventListener('click', function () {
-        if (!navigator.geolocation) { gmsg.textContent = 'This phone gives no location here. Type the place instead.'; return; }
-        gmsg.textContent = 'Finding your position. This can take up to a minute with no signal.';
-        navigator.geolocation.getCurrentPosition(function (p) {
-          pos = { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lon: Math.round(p.coords.longitude * 1e5) / 1e5 };
-          gmsg.textContent = 'Position saved: ' + gpsText(pos) + ' (within ' + Math.round(p.coords.accuracy) + ' m).';
-        }, function (err) {
-          gmsg.textContent = err.code === 1 ? 'Location is blocked. Allow it for this app in Settings, or type the place.' : 'No position yet. Try again under open sky, or type the place.';
-        }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 60000 });
-      });
-      grow.appendChild(gbtn); grow.appendChild(gmsg); f.appendChild(grow);
-      field('Note', note, true);
-      var row = el('div', 'row full');
-      var ok = el('button', 'btn', mine.length ? 'Add another sighting' : 'Seen it'); ok.type = 'submit';
-      row.appendChild(ok); f.appendChild(row);
-      f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var x = { id: uid(), a: a.name, d: date.value || today(), t: time.value || '', p: park.value, n: Math.max(1, Number(num.value) || 1), place: place.value.trim(), note: note.value.trim(), who: store.me || '' };
-        if (pos) { x.lat = pos.lat; x.lon = pos.lon; }
-        store.s.push(x); save();
-        state.open[a.name] = false; refresh();
-        toast(saveFailed ? 'Could not save on this phone. Storage is full or blocked.' : 'Saved: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '. See it under Log.');
-      });
-      b.appendChild(f); d.appendChild(b);
+  function quick(a) {
+    var x = { id: uid(), a: a.name, d: today(), t: nowTime(), p: store.place || '', n: 1, place: '', note: '', who: store.me || '' };
+    store.s.push(x); save(); refresh();
+    if (saveFailed) { toast('Could not save on this phone. Storage is full or blocked.'); return; }
+    toast('Ticked: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '.', [['Add place or note', function () { openEdit(x); }], ['Undo', function () { remove(x.id); refresh(); }]]);
+  }
+
+  function row(a) {
+    var li = el('li'), mine = sightingsOf(a.name), seen = mine.length > 0;
+    var o = el('button', 'open'); o.type = 'button'; o.setAttribute('aria-expanded', String(!!state.open[a.name]));
+    var th = el('img'); th.src = a.img || ''; th.alt = ''; th.loading = 'lazy'; th.width = 72; th.height = 54; if (a.img) o.appendChild(th);
+    var w = el('span');
+    w.appendChild(el('b', '', a.name));
+    w.appendChild(el('span', 'sub', (a.sw ? a.sw + ', ' : '') + LIK[a.lik]));
+    if (seen) { var last = mine[mine.length - 1]; w.appendChild(el('span', 'seenline', 'Seen ' + nice(last.d) + (PARKS[last.p] ? ', ' + PARKS[last.p] : '') + (mine.length > 1 ? ' (' + mine.length + ' times)' : ''))); }
+    o.appendChild(w); li.appendChild(o);
+    var t = el('button', 'tick', '✓'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? a.name + ', seen. Open to add another or delete' : 'Tick ' + a.name + ' as seen');
+    li.appendChild(t);
+    var body = null;
+    function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine); li.appendChild(body); } if (body) body.hidden = !v; }
+    o.addEventListener('click', function () { setOpen(!state.open[a.name]); });
+    t.addEventListener('click', function () { if (seen) { setOpen(true); body.querySelector('.sight').scrollIntoView({ block: 'center' }); } else quick(a); });
+    if (state.open[a.name]) setOpen(true);
+    return li;
+  }
+
+  function build(a, mine) {
+    var b = el('div', 'body');
+    if (a.img) { var im = el('img'); im.src = a.img; im.alt = 'Photo of ' + a.name; im.width = 320; im.height = 240; b.appendChild(im); }
+    b.appendChild(el('p', 'sub', 'Found in: ' + a.parks.split('').map(function (p) { return PARKS[p]; }).join(', ') + '.'));
+    [['How to recognise it', a.id], ['Where and when', a.where], ['Look-alikes', a.tell], ['Male or female', a.sexes], ['Young', a.young], ['Sound', a.sound]].forEach(function (r) {
+      if (r[1]) { b.appendChild(el('h3', '', r[0])); b.appendChild(el('p', '', r[1])); }
+    });
+    if (a.extract) {
+      b.appendChild(el('h3', '', 'About'));
+      var p = el('p', '', a.extract + ' ');
+      var l = el('a', '', 'Wikipedia'); l.href = a.page; l.target = '_blank'; l.rel = 'noopener'; p.appendChild(l); b.appendChild(p);
     }
-    if (d.open) build();
-    return d;
+    if (mine.length) { b.appendChild(el('h3', '', 'Your sightings (' + mine.length + ')')); mine.forEach(function (x) { b.appendChild(sightRow(x, false)); }); }
+    var editing = null; mine.forEach(function (x) { if (x.id === state.edit[a.name]) editing = x; });
+    b.appendChild(form(a, editing, mine.length));
+    return b;
+  }
+
+  var fid = 0;
+  function form(a, editing, count) {
+    var f = el('form', 'form'), pos = editing && editing.lat != null ? { lat: editing.lat, lon: editing.lon } : null;
+    if (editing) f.id = 'form-' + editing.id;
+    f.appendChild(el('h3', '', editing ? 'Change this sighting' : (count ? 'Add another sighting' : 'Add a sighting with details')));
+    function field(label, input, parent) { var id = 'f' + (++fid); var lb = el('label', '', label); lb.htmlFor = id; input.id = id; var d = el('div'); d.appendChild(lb); d.appendChild(input); (parent || f).appendChild(d); return input; }
+    var place = el('input'); place.type = 'text';
+    field('Where did you find it?', place); place.value = editing ? editing.place : '';
+    place.setAttribute('aria-describedby', 'h' + fid); var hint = el('p', 'sub', 'For example: hippo pool, by the river, kopje near camp.'); hint.id = 'h' + fid; hint.style.margin = '4px 0 0'; f.appendChild(hint);
+    var grow = el('div', 'btnrow');
+    var gmsg = el('span', 'sub', pos ? 'Position saved: ' + gpsText(pos) + '.' : ''); gmsg.setAttribute('role', 'status');
+    grow.appendChild(btn('btn', 'Use my location', function () {
+      if (!navigator.geolocation) { gmsg.textContent = 'This phone gives no location here. Type the place instead.'; return; }
+      gmsg.textContent = 'Finding your position. This can take up to a minute with no signal.';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        pos = { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lon: Math.round(p.coords.longitude * 1e5) / 1e5 };
+        gmsg.textContent = 'Position saved: ' + gpsText(pos) + ' (within ' + Math.round(p.coords.accuracy) + ' m).';
+      }, function (err) {
+        gmsg.textContent = err.code === 1 ? 'Location is blocked. Allow it for this app in Settings, or type the place.' : 'No position yet. Try again under open sky, or type the place.';
+      }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 60000 });
+    }));
+    grow.appendChild(gmsg); f.appendChild(grow);
+    var two = el('div', 'two'); f.appendChild(two);
+    var num = el('input'); num.type = 'number'; num.min = '1'; num.inputMode = 'numeric'; num.value = editing ? editing.n : 1;
+    var park = el('select'); var none = el('option', '', 'Not set'); none.value = ''; park.appendChild(none);
+    a.parks.split('').concat(['T', 'S', 'N', 'M'].filter(function (x) { return a.parks.indexOf(x) < 0; })).forEach(function (p) { var o = el('option', '', PARKS[p]); o.value = p; park.appendChild(o); });
+    park.value = editing ? editing.p : (store.place || '');
+    var date = el('input'); date.type = 'date'; date.value = editing ? editing.d : today();
+    var time = el('input'); time.type = 'time'; time.value = editing ? editing.t : nowTime();
+    field('How many', num, two); field('Park', park, two); field('Date', date, two); field('Time', time, two);
+    var note = el('textarea'); note.rows = 2; note.value = editing ? editing.note : ''; field('Note', note);
+    var rowb = el('div', 'btnrow');
+    var ok = el('button', 'btn main', editing ? 'Save changes' : 'Save sighting'); ok.type = 'submit'; rowb.appendChild(ok);
+    if (editing) rowb.appendChild(btn('btn', 'Cancel', function () { delete state.edit[a.name]; refresh(); }));
+    f.appendChild(rowb);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var x = editing || { id: uid(), a: a.name, who: store.me || '' };
+      x.d = date.value || today(); x.t = time.value || ''; x.p = park.value; x.n = Math.max(1, Math.round(Number(num.value)) || 1); x.place = place.value.trim(); x.note = note.value.trim();
+      if (pos) { x.lat = pos.lat; x.lon = pos.lon; }
+      if (!editing) store.s.push(x);
+      save(); delete state.edit[a.name]; state.open[a.name] = false; refresh();
+      toast(saveFailed ? 'Could not save on this phone. Storage is full or blocked.' : 'Saved: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '. It is in My list.');
+    });
+    return f;
   }
 
   var list = document.getElementById('list');
   function renderGuide() {
     list.textContent = '';
-    var q = state.q.toLowerCase(), groups = [], by = {};
+    var q = state.q.toLowerCase().trim(), groups = [], by = {}, n = 0;
     DATA.forEach(function (a) {
-      var s = isSeen(a.name);
-      if (state.park && a.parks.indexOf(state.park) < 0) return;
-      if (state.unseen && s) return;
-      if (state.seenOnly && !s) return;
-      if (state.common && a.lik !== 'c') return;
-      if (q && (a.name + ' ' + a.sw).toLowerCase().indexOf(q) < 0) return;
+      if (!state.edit[a.name]) {
+        if (store.place && a.parks.indexOf(store.place) < 0) return;
+        if (state.unseen && isSeen(a.name) && !state.open[a.name]) return;
+        if (q && (a.name + ' ' + a.sw).toLowerCase().indexOf(q) < 0) return;
+      }
       if (!by[a.group]) { by[a.group] = []; groups.push(a.group); }
-      by[a.group].push(a);
+      by[a.group].push(a); n++;
     });
-    if (!groups.length) { list.appendChild(el('p', 'empty', 'No animals match. Clear the search or filters.')); return; }
-    groups.forEach(function (g) {
-      list.appendChild(el('h2', '', g + ' (' + by[g].length + ')'));
-      var box = el('div', 'list'); by[g].forEach(function (a) { box.appendChild(card(a)); }); list.appendChild(box);
-    });
-  }
-
-  function dayCard(x, isToday) {
-    var c = el('div', 'day' + (isToday ? ' today' : ''));
-    c.appendChild(el('h3', '', x.t + ': ' + x.name + (x.d === today() ? ' (today)' : '')));
-    var dl = el('dl');
-    [['Route', x.route], ['Sleep', x.sleep], ['Weather', x.wx], ['Look for', x.look], ['Best time', x.when]].forEach(function (r) { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r[1])); });
-    c.appendChild(dl);
-    return c;
-  }
-
-  function renderToday() {
-    var x = tripDay(), box = document.getElementById('today-day'), tl = document.getElementById('today-list'), t = today();
-    box.textContent = ''; tl.textContent = '';
-    if (t < DAYS[0].d) box.appendChild(el('p', 'note', 'The safari starts on ' + DAYS[0].t + '. This is the first day.'));
-    if (t > DAYS[DAYS.length - 1].d) box.appendChild(el('p', 'note', 'The safari is over. This is the last day; your sightings are under Log.'));
-    box.appendChild(dayCard(x, true));
-    var here = DATA.filter(function (a) { return a.parks.indexOf(x.park) >= 0; });
-    var todo = here.filter(function (a) { return !isSeen(a.name); });
+    if (!n) { list.appendChild(el('p', 'empty', 'No animals match. Clear the search, or pick All places.')); return; }
     var order = { c: 0, l: 1, r: 2 };
-    todo.sort(function (a, b) { return order[a.lik] - order[b.lik]; });
-    var seenToday = store.s.filter(function (s) { return s.d === x.d; }).length;
-    tl.appendChild(el('h2', '', 'Still to find in ' + PARKS[x.park] + ' (' + todo.length + ' of ' + here.length + ')'));
-    tl.appendChild(el('p', 'note', seenToday + (seenToday === 1 ? ' sighting' : ' sightings') + ' logged on this day. Common animals are listed first.'));
-    var lst = el('div', 'list'); todo.forEach(function (a) { lst.appendChild(card(a)); }); tl.appendChild(lst);
-    if (!todo.length) tl.appendChild(el('p', 'empty', 'You have seen everything on the list for this park.'));
+    groups.forEach(function (g) {
+      list.appendChild(el('h2', '', g));
+      var ul = el('ul', 'rows'); by[g].sort(function (a, b) { return order[a.lik] - order[b.lik]; }).forEach(function (a) { ul.appendChild(row(a)); }); list.appendChild(ul);
+    });
   }
 
   function renderLog() {
     var st = document.getElementById('stats'), ll = document.getElementById('loglist');
     st.textContent = ''; ll.textContent = '';
-    function stat(k, v) { var d = el('div'); d.appendChild(el('dt', '', k)); d.appendChild(el('dd', '', v)); st.appendChild(d); }
-    var species = {}, perPark = {}, perWho = {}, groups = {}, gtot = {};
-    DATA.forEach(function (a) { gtot[a.group] = (gtot[a.group] || 0) + 1; });
+    var species = {}, perPark = {}, groups = {}, gtot = {}, gorder = [];
+    DATA.forEach(function (a) { if (!gtot[a.group]) { gtot[a.group] = 0; gorder.push(a.group); } gtot[a.group]++; });
     store.s.forEach(function (x) {
       if (!species[x.a]) { species[x.a] = 1; var g = BYNAME[x.a] ? BYNAME[x.a].group : ''; groups[g] = (groups[g] || 0) + 1; }
       if (x.p) { perPark[x.p] = perPark[x.p] || {}; perPark[x.p][x.a] = 1; }
-      var w = x.who || 'No name'; perWho[w] = perWho[w] || {}; perWho[w][x.a] = 1;
     });
-    stat('Species', Object.keys(species).length + ' of ' + DATA.length);
-    stat('Sightings', String(store.s.length));
-    Object.keys(gtot).forEach(function (g) { stat(g, (groups[g] || 0) + ' of ' + gtot[g]); });
-    ['T', 'S', 'N', 'M'].forEach(function (p) { stat(PARKS[p], Object.keys(perPark[p] || {}).length + ' species'); });
-    if (Object.keys(perWho).length > 1) Object.keys(perWho).forEach(function (w) { stat(w, Object.keys(perWho[w]).length + ' species'); });
-    if (!store.s.length) { ll.appendChild(el('p', 'empty', 'No sightings yet. Open an animal and press "Seen it".')); return; }
+    var ns = Object.keys(species).length;
+    document.getElementById('logsum').textContent = ns + ' of ' + DATA.length + ' animals, ' + store.s.length + (store.s.length === 1 ? ' sighting.' : ' sightings.');
+    function tr(k, v) { var r = el('tr'); var h = el('th', '', k); h.scope = 'row'; r.appendChild(h); r.appendChild(el('td', '', v)); st.appendChild(r); }
+    gorder.forEach(function (g) { tr(g, (groups[g] || 0) + ' of ' + gtot[g]); });
+    ['T', 'S', 'N', 'M'].forEach(function (p) { tr('Seen in ' + PARKS[p], String(Object.keys(perPark[p] || {}).length)); });
+    if (!store.s.length) { ll.appendChild(el('p', 'empty', 'Nothing ticked yet. Go to Animals and tap the box next to one.')); return; }
     var byDay = {}, days = [];
     store.s.slice().sort(function (a, b) { return (b.d + b.t).localeCompare(a.d + a.t); }).forEach(function (x) { if (!byDay[x.d]) { byDay[x.d] = []; days.push(x.d); } byDay[x.d].push(x); });
     days.forEach(function (d) {
-      var name = d; DAYS.forEach(function (y) { if (y.d === d) name = y.t + ', ' + y.name; });
-      ll.appendChild(el('h2', '', name + ' (' + byDay[d].length + ')'));
-      var p = el('div', 'panel'); byDay[d].forEach(function (x) { p.appendChild(sightRow(x, true)); }); ll.appendChild(p);
+      ll.appendChild(el('h2', '', nice(d) + ' (' + byDay[d].length + ')'));
+      byDay[d].forEach(function (x) { ll.appendChild(sightRow(x, true)); });
     });
   }
 
-  function refresh() { updateCount(); if (state.tab === 'today') renderToday(); if (state.tab === 'guide') renderGuide(); if (state.tab === 'log') renderLog(); }
+  function renderPlaces() {
+    var box = document.getElementById('places'); box.textContent = '';
+    PLACES.forEach(function (x, i) {
+      var here = DATA.filter(function (a) { return a.parks.indexOf(x.k) >= 0; }), got = here.filter(function (a) { return isSeen(a.name); }).length;
+      var h = el('h2', '', x.name); if (!i) h.style.marginTop = '0'; box.appendChild(h);
+      box.appendChild(el('p', 'sub', got + ' of ' + here.length + ' animals on the list seen.'));
+      [['Look for', x.look], ['Best time', x.when], ['Good to know', x.know]].forEach(function (r) { box.appendChild(el('h3', '', r[0])); box.appendChild(el('p', '', r[1])); });
+      var r = el('div', 'btnrow'); r.appendChild(btn('btn', 'Show ' + PARKS[x.k] + ' animals', function () { setPark(x.k); show('guide'); })); box.appendChild(r);
+    });
+  }
+
+  function refresh() { updateCount(); if (state.tab === 'guide') renderGuide(); if (state.tab === 'log') renderLog(); if (state.tab === 'places') renderPlaces(); }
 
   function setPark(p) {
-    state.park = p;
+    store.place = p; save();
     document.querySelectorAll('#parkchips button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.park === p)); });
-    renderGuide();
+    if (state.tab === 'guide') renderGuide();
   }
   document.getElementById('parkchips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setPark(b.dataset.park); });
   document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; renderGuide(); });
-  function toggle(id, key, other, otherId) {
-    document.getElementById(id).addEventListener('click', function (e) {
-      state[key] = !state[key]; e.currentTarget.setAttribute('aria-pressed', String(state[key]));
-      if (other && state[key]) { state[other] = false; document.getElementById(otherId).setAttribute('aria-pressed', 'false'); }
-      renderGuide();
-    });
-  }
-  toggle('f-unseen', 'unseen', 'seenOnly', 'f-seen'); toggle('f-seen', 'seenOnly', 'unseen', 'f-unseen'); toggle('f-common', 'common');
+  document.getElementById('f-unseen').addEventListener('click', function (e) { state.unseen = !state.unseen; e.currentTarget.setAttribute('aria-pressed', String(state.unseen)); renderGuide(); });
 
-  var TABS = ['today', 'guide', 'log', 'days', 'more'];
+  var TABS = ['guide', 'log', 'places', 'help'];
   function show(tab) {
     state.tab = tab;
-    TABS.forEach(function (t) { document.getElementById(t).hidden = t !== tab; document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === tab)); });
+    TABS.forEach(function (t) { document.getElementById(t).hidden = t !== tab; var b = document.getElementById('tab-' + t); if (t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     refresh(); window.scrollTo(0, 0);
   }
   document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.tab); });
-
-  var daysEl = document.getElementById('days');
-  DAYS.forEach(function (x) {
-    var c = dayCard(x, x.d === today());
-    var b = el('button', 'btn ghost', 'Show ' + PARKS[x.park] + ' animals'); b.style.marginTop = '12px';
-    b.addEventListener('click', function () { show('guide'); setPark(x.park); });
-    c.appendChild(b); daysEl.appendChild(c);
-  });
 
   var cr = document.getElementById('credits');
   DATA.forEach(function (a) { if (a.by || a.lic) cr.appendChild(el('p', '', a.name + ': ' + (a.by || 'unknown author') + ', ' + (a.lic || 'licence on the file page') + ', Wikimedia Commons.')); });
@@ -499,8 +480,8 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
   document.getElementById('share').addEventListener('click', function () {
     var m = document.getElementById('sharemsg'), c = code();
     if (!store.s.length) { m.textContent = 'Nothing to send yet.'; return; }
-    if (navigator.share) { navigator.share({ text: c }).then(function () { m.textContent = 'Sent.'; }, function () { give(c, m, 'Code copied. Paste it in a message.'); }); }
-    else give(c, m, 'Code copied. Paste it in a message.');
+    if (navigator.share) { navigator.share({ text: c }).then(function () { m.textContent = 'Sent.'; }, function () { give(c, m, 'Copied. Paste it in a message.'); }); }
+    else give(c, m, 'Copied. Paste it in a message.');
   });
   document.getElementById('astext').addEventListener('click', function () { give(readable(), document.getElementById('sharemsg'), 'Text copied.'); });
   document.getElementById('import').addEventListener('click', function () {
@@ -511,7 +492,7 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
       try {
         var arr = JSON.parse(b64d(raw.slice(i + 8).replace(/[^A-Za-z0-9+/=]/g, '')));
         arr.forEach(function (x) { if (x && x.id && BYNAME[x.a] && !have[x.id]) { have[x.id] = 1; store.s.push({ id: String(x.id), a: x.a, d: String(x.d || today()), t: String(x.t || ''), p: PARKS[x.p] ? x.p : '', n: Math.max(1, Number(x.n) || 1), place: String(x.place || ''), note: String(x.note || ''), who: String(x.who || 'Shared'), lat: typeof x.lat === 'number' ? x.lat : undefined, lon: typeof x.lon === 'number' ? x.lon : undefined }); added++; } });
-      } catch (e) { m.textContent = 'That code is damaged. Ask them to send it again.'; return; }
+      } catch (e) { m.textContent = 'That text is damaged. Ask them to send it again.'; return; }
     } else {
       raw.split('\n').forEach(function (line) {
         var mm = line.match(/^(.+?) \(.+?\): (\d{4}-\d{2}-\d{2}), ([^,]*), (\d+)(?:, (.*))?$/);
@@ -538,7 +519,8 @@ details.credits summary { min-height: 44px; display: flex; align-items: center; 
     }, function () { os.textContent = 'Could not save an offline copy. Reload once with internet.'; });
   } else { os.textContent = 'This browser cannot save an offline copy. Keep the tab open.'; }
 
-  show('today');
+  document.querySelectorAll('#parkchips button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.park === store.place)); });
+  show('guide');
 })();
 </script>
 </body>

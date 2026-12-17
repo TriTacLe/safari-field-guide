@@ -1,4 +1,4 @@
-import json, csv, os, sys, shutil, hashlib
+import json, csv, os, hashlib
 D = os.path.dirname(os.path.abspath(__file__))
 rows = json.load(open(os.path.join(D, 'data.json')))
 extra = {r['name']: r for r in csv.DictReader(open(os.path.join(D, 'extra.tsv'), encoding='utf-8'), delimiter='\t')}
@@ -18,7 +18,6 @@ js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 html = open(os.path.join(D, 'app.html'), encoding='utf-8').read().replace('/*DATA*/', js)
 S = os.path.join(D, 'docs')
 open(os.path.join(S, 'index.html'), 'w', encoding='utf-8').write(html)
-for f in ('ah-400.woff2', 'ah-700.woff2'): shutil.copy(os.path.join(D, f), S)
 ver = hashlib.sha1(html.encode()).hexdigest()[:10]
 sw = open(os.path.join(D, 'sw.src.js')).read().replace('__VER__', ver)
 open(os.path.join(S, 'sw.js'), 'w').write(sw)

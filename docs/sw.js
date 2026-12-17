@@ -1,5 +1,5 @@
-const CACHE = 'safari-guide-dd495f2b63';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './ah-400.woff2', './ah-700.woff2'];
+const CACHE = 'safari-guide-00d9ba62b8';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
