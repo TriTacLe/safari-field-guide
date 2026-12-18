@@ -1,4 +1,4 @@
-const CACHE = 'safari-guide-897fa7af59';
+const CACHE = 'safari-guide-5a02a4806c';
 const FILES = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

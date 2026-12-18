@@ -64,6 +64,13 @@ textarea { resize: vertical }
 .open .sub { font-size: .9rem }
 .open .seenline { font-size: .9rem; color: var(--ok); font-weight: 700 }
 .jump { margin-top: 8px }
+.bar { display: flex; gap: 8px; margin-top: 8px }
+.bar select { flex: 1 }
+.bar .chips { flex: none }
+#install summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center }
+.open::after { content: "\203A"; flex: none; margin-left: auto; padding: 0 4px; font-size: 1.8rem; line-height: 1; color: var(--ctl) }
+.open[aria-expanded="true"]::after { transform: rotate(90deg) }
+.open[aria-expanded="true"] b { color: var(--link) }
 .tick { width: 48px; height: 48px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: transparent; font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 }
 .tick[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: var(--bg) }
 .body { grid-column: 1 / -1; padding: 4px 0 20px }
@@ -76,7 +83,8 @@ h2 + .sight { border-top: 0 }
 .form { margin-top: 16px; padding: 4px 12px 14px; background: var(--soft); border: 1px solid var(--line) }
 .form h3 { margin-top: 12px }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px }
-.box { background: var(--warnbg); border: 1px solid var(--warnline); padding: 12px; margin-bottom: 16px }
+.box { background: var(--warnbg); border: 1px solid var(--warnline); padding: 0 12px; margin-bottom: 12px }
+.box[open] { padding-bottom: 12px }
 .box h2 { border: 0; margin: 0 0 4px; padding: 0; font-family: var(--sans); font-size: 1rem; font-weight: 700 }
 table { border-collapse: collapse; width: 100%; margin: 8px 0 }
 th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: top }
@@ -107,34 +115,33 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 
 <main class="wrap">
   <section id="guide">
-    <div class="box" id="install" hidden>
-      <h2>Install this first</h2>
-      <p>To use it with no signal on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>. Open it from the Home Screen icon once while you still have internet.</p>
+    <details class="box" id="install" hidden>
+      <summary>No signal on safari? Install this first</summary>
+      <p>On iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>. Open it from the Home Screen icon once while you still have internet.</p>
       <p>Ticks you save in Safari do not move to the Home Screen app, so install before you start.</p>
       <button class="btn" id="install-hide">Hide this</button>
+    </details>
+    <input type="search" id="q" aria-label="Find an animal" placeholder="Find an animal" autocomplete="off">
+    <div class="bar">
+      <select id="park" aria-label="Show animals from">
+        <option value="">All places</option>
+        <option value="T">Tarangire only</option>
+        <option value="S">Serengeti only</option>
+        <option value="N">Ngorongoro only</option>
+        <option value="M">Manyara only</option>
+      </select>
+      <div class="chips"><button id="f-unseen" aria-pressed="false">Hide seen</button></div>
     </div>
-    <label id="where-l" style="margin-top:0">Where are you now?</label>
-    <div class="chips" id="parkchips" role="group" aria-labelledby="where-l">
-      <button data-park="" aria-pressed="true">All places</button>
-      <button data-park="T" aria-pressed="false">Tarangire</button>
-      <button data-park="S" aria-pressed="false">Serengeti</button>
-      <button data-park="N" aria-pressed="false">Ngorongoro</button>
-      <button data-park="M" aria-pressed="false">Manyara</button>
-    </div>
-    <label for="q">Find an animal</label>
-    <input type="search" id="q" placeholder="Name or Swahili name" autocomplete="off">
-    <div class="chips" style="margin-top:12px">
-      <button id="f-unseen" aria-pressed="false">Hide the ones I have seen</button>
-    </div>
-    <p class="sub" style="margin-top:12px" id="hint">Tap the box to tick or untick. Tap the name to read more or add where you found it.</p>
+    <p class="sub" style="margin:12px 0 0" id="hint">Tap the box when you see one. Tap the name to read about it.</p>
     <div id="list"></div>
   </section>
 
   <section id="log" hidden>
     <h2 style="margin-top:0">Seen so far</h2>
     <p id="logsum"></p>
-    <table id="stats"></table>
     <div id="loglist"></div>
+    <h2>Count by group</h2>
+    <table id="stats"></table>
     <h2>Share with the family</h2>
     <p>Send your list to someone. They paste it here in their own app and your sightings are added to theirs. It is also your backup.</p>
     <label for="me">Your name, shown on your sightings</label>
@@ -154,7 +161,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <h2 style="margin-top:0">How to use it</h2>
     <ul>
       <li id="offline-state">Checking offline copy.</li>
-      <li>This version: 18 Dec 2026 07:25, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
+      <li>This version: 18 Dec 2026 17:02, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
       <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it. Tap the box again to untick it.</li>
       <li>Tap the animal's name to read how to recognise it, and to add where you found it, how many, and a note.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
@@ -260,7 +267,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     toastEl.textContent = ''; toastEl.className = ''; toastEl.appendChild(el('div', '', text));
     if (actions) { var r = el('div', 'btnrow'); actions.forEach(function (a) { r.appendChild(btn('', a[0], function () { toastEl.hidden = true; a[1](); })); }); toastEl.appendChild(r); }
     toastEl.hidden = false; clearTimeout(toastT);
-    var avoid = near && ROWS[near]; if (avoid && avoid.getBoundingClientRect().top + 76 > toastEl.getBoundingClientRect().top) toastEl.className = 'top'; toastT = setTimeout(function () { toastEl.hidden = true; }, actions ? 8000 : 4000);
+    var avoid = near && ROWS[near]; if (avoid && avoid.getBoundingClientRect().top + 76 > toastEl.getBoundingClientRect().top) toastEl.className = 'top'; toastT = setTimeout(function () { toastEl.hidden = true; }, actions ? 6000 : 4000);
   }
 
   function describe(x) {
@@ -339,14 +346,14 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     var t = el('button', 'tick', '✓'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? 'Untick ' + a.name : 'Tick ' + a.name + ' as seen');
     li.appendChild(t);
     var body = null;
-    function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine); li.appendChild(body); } if (body) body.hidden = !v; if (!v && li.getBoundingClientRect().top < 52) li.scrollIntoView(); }
+    function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine, function () { setOpen(false); }); li.appendChild(body); } if (body) body.hidden = !v; if (!v && li.getBoundingClientRect().top < 52) li.scrollIntoView(); }
     o.addEventListener('click', function () { setOpen(!state.open[a.name]); });
     t.addEventListener('click', function () { if (seen) untick(a, mine); else quick(a); });
     if (state.open[a.name]) setOpen(true);
     return li;
   }
 
-  function build(a, mine) {
+  function build(a, mine, close) {
     var b = el('div', 'body');
     if (a.img) { var im = el('img'); im.src = a.img; im.alt = 'Photo of ' + a.name; im.width = 320; im.height = 240; b.appendChild(im); }
     b.appendChild(el('p', 'sub', 'Found in: ' + a.parks.split('').map(function (p) { return PARKS[p]; }).join(', ') + '.'));
@@ -361,6 +368,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     if (mine.length) { b.appendChild(el('h3', '', 'Your sightings (' + mine.length + ')')); mine.forEach(function (x) { b.appendChild(sightRow(x, false)); }); }
     var editing = null; mine.forEach(function (x) { if (x.id === state.edit[a.name]) editing = x; });
     b.appendChild(form(a, editing, mine.length));
+    var c = el('div', 'btnrow'); c.appendChild(btn('btn', 'Close ' + a.name, close)); b.appendChild(c);
     return b;
   }
 
@@ -480,12 +488,13 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 
   function refresh() { updateCount(); if (state.tab === 'guide') renderGuide(); if (state.tab === 'log') renderLog(); if (state.tab === 'places') renderPlaces(); }
 
+  var parkSel = document.getElementById('park');
   function setPark(p) {
     store.place = p; save();
-    document.querySelectorAll('#parkchips button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.park === p)); });
+    parkSel.value = p;
     if (state.tab === 'guide') renderGuide();
   }
-  document.getElementById('parkchips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setPark(b.dataset.park); });
+  parkSel.addEventListener('change', function () { setPark(parkSel.value); });
   document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; renderGuide(); });
   document.getElementById('f-unseen').addEventListener('click', function (e) { state.unseen = !state.unseen; e.currentTarget.setAttribute('aria-pressed', String(state.unseen)); renderGuide(); });
 
@@ -493,7 +502,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
   function show(tab) {
     state.tab = tab;
     TABS.forEach(function (t) { document.getElementById(t).hidden = t !== tab; var b = document.getElementById('tab-' + t); if (t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    refresh(); window.scrollTo(0, 0);
+    toastEl.hidden = true; refresh(); window.scrollTo(0, 0);
   }
   document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.tab); });
 
@@ -566,7 +575,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     }, function () { os.textContent = 'Could not save an offline copy. Reload once with internet.'; });
   } else { os.textContent = 'This browser cannot save an offline copy. Keep the tab open.'; }
 
-  document.querySelectorAll('#parkchips button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.park === store.place)); });
+  parkSel.value = store.place;
   document.getElementById('hint').hidden = store.s.length > 0;
   show('guide');
 })();
