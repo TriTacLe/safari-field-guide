@@ -124,7 +124,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <div class="chips" style="margin-top:12px">
       <button id="f-unseen" aria-pressed="false">Hide the ones I have seen</button>
     </div>
-    <p class="sub" style="margin-top:12px" id="hint">Tap the box to tick an animal. Tap the name to read about it or add where you found it.</p>
+    <p class="sub" style="margin-top:12px" id="hint">Tap the box to tick or untick. Tap the name to read more or add where you found it.</p>
     <div id="list"></div>
   </section>
 
@@ -152,8 +152,8 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <h2 style="margin-top:0">How to use it</h2>
     <ul>
       <li id="offline-state">Checking offline copy.</li>
-      <li>This version: 17 Dec 2026 22:15, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
-      <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it.</li>
+      <li>This version: 18 Dec 2026 07:20, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
+      <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it. Tap the box again to untick it.</li>
       <li>Tap the animal's name to read how to recognise it, and to add where you found it, how many, and a note.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
       <li>Everything is saved on this phone only. Send your list to someone under My list now and then as a backup.</li>
@@ -301,6 +301,17 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     toast('Ticked: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '.', [['Add place or note', function () { openEdit(x); }], ['Undo', function () { remove(x.id); refresh(); }]]);
   }
 
+  function untick(a, mine) {
+    function go() {
+      var ids = {}; mine.forEach(function (x) { ids[x.id] = 1; });
+      store.s = store.s.filter(function (x) { return !ids[x.id]; }); save(); delete state.edit[a.name]; refresh();
+      toast('Unticked: ' + a.name + '.', [['Undo', function () { store.s = store.s.concat(mine); save(); refresh(); }]]);
+    }
+    var detail = mine.length > 1 || mine.some(function (x) { return x.place || x.note || x.lat != null || x.n > 1; });
+    if (detail) toast(a.name + ' has ' + (mine.length > 1 ? mine.length + ' sightings' : 'a place or note') + ' saved. Remove ' + (mine.length > 1 ? 'them' : 'it') + '?', [['Yes, untick', go], ['Keep', function () {}]]);
+    else go();
+  }
+
   function row(a) {
     var li = el('li'), mine = sightingsOf(a.name), seen = mine.length > 0;
     var o = el('button', 'open'); o.type = 'button'; o.setAttribute('aria-expanded', String(!!state.open[a.name]));
@@ -310,12 +321,12 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     w.appendChild(el('span', 'sub', (a.sw ? a.sw + ', ' : '') + LIK[a.lik]));
     if (seen) { var last = mine[mine.length - 1]; w.appendChild(el('span', 'seenline', 'Seen ' + nice(last.d) + (PARKS[last.p] ? ', ' + PARKS[last.p] : '') + (mine.length > 1 ? ' (' + mine.length + ' times)' : ''))); }
     o.appendChild(w); li.appendChild(o);
-    var t = el('button', 'tick', '✓'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? a.name + ', seen. Open to add another or delete' : 'Tick ' + a.name + ' as seen');
+    var t = el('button', 'tick', '✓'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? 'Untick ' + a.name : 'Tick ' + a.name + ' as seen');
     li.appendChild(t);
     var body = null;
     function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine); li.appendChild(body); } if (body) body.hidden = !v; }
     o.addEventListener('click', function () { setOpen(!state.open[a.name]); });
-    t.addEventListener('click', function () { if (seen) { setOpen(true); body.querySelector('.sight').scrollIntoView({ block: 'center' }); } else quick(a); });
+    t.addEventListener('click', function () { if (seen) untick(a, mine); else quick(a); });
     if (state.open[a.name]) setOpen(true);
     return li;
   }
