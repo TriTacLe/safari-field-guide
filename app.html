@@ -53,27 +53,35 @@ textarea { resize: vertical }
 .btn.plain { background: none; border-color: transparent; color: var(--link); padding-inline: 8px }
 .btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px }
 .rows { list-style: none; margin: 0; padding: 0 }
-.rows > li { margin: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px }
-.open { display: flex; gap: 12px; align-items: center; min-height: 88px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0 }
-.open img { width: 96px; height: 72px; flex: none; object-fit: cover; background: var(--soft) }
+.rows > li { margin: 0; border-bottom: 1px solid var(--line); padding: 10px 0 14px }
+.open { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 84px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0 }
+.open img { width: 112px; height: 84px; flex: none; object-fit: cover; background: var(--soft) }
 .open b, .open span { display: block }
-.open .sub { font-size: .9rem }
-.open .seenline { font-size: .9rem; color: var(--ok); font-weight: 700 }
+.open > span { flex: 1; min-width: 0 }
+.open span span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.open b { font-size: 1.1rem }
+.open .seenline { color: var(--ok); font-weight: 700 }
+.acts { display: flex; gap: 8px; margin-top: 8px }
+.tick, .read { min-height: 60px; line-height: 1.2; padding: 6px 12px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 1rem; font-weight: 700; text-align: left; cursor: pointer }
+.tick { flex: 1.3; display: flex; align-items: center; gap: 10px }
+.read { flex: 1; color: var(--link); text-align: center }
+.cb { flex: none; width: 26px; height: 26px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: transparent; font-size: 1.2rem; line-height: 1; display: grid; place-items: center }
+.tick[aria-pressed="true"], .big.on { background: var(--ok); border-color: var(--ok); color: var(--bg) }
+.tick[aria-pressed="true"] .cb { border-color: var(--bg); color: var(--ok) }
 .find { position: sticky; top: 0; z-index: 4; background: var(--bg); padding: 8px 0 }
 .bar { display: flex; gap: 8px }
 .bar select { flex: 1 }
 .shown { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--sub) }
 #install summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center }
-.open::after { content: "\203A"; flex: none; margin-left: auto; padding: 0 4px; font-size: 1.8rem; line-height: 1; color: var(--ctl) }
-.tick { width: 52px; height: 52px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: var(--ctl); font-size: 1.7rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 }
-.tick[aria-pressed="true"], .big.on { background: var(--ok); border-color: var(--ok); color: var(--bg) }
 dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); overflow-y: auto; overscroll-behavior: contain }
 .dtop { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px) }
 .back { min-height: 52px; padding: 0 16px 0 0; border: 0; background: none; color: var(--link); font-family: var(--sans); font-size: 1.05rem; font-weight: 700; cursor: pointer }
-.dbody { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) }
+.dbody { padding-bottom: 24px }
+.dfoot { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)) }
+dialog #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) }
 .dbody > img { width: 100%; max-width: 480px; height: auto; display: block; margin: 12px 0 8px }
 .dbody h2 { margin-top: 8px; border: 0; padding: 0 }
-.big { width: 100%; min-height: 56px; font-size: 1.1rem; margin-top: 12px }
+.big { width: 100%; min-height: 56px; font-size: 1.1rem }
 .sight { border-top: 1px solid var(--line); padding: 8px 0 }
 h2 + .sight { border-top: 0 }
 .sight b, .sight span { display: block }
@@ -94,7 +102,7 @@ td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-spa
 #toast button { min-height: 44px; border: 1px solid var(--bg); border-radius: 2px; background: none; color: var(--bg); font-family: var(--sans); font-size: 1rem; font-weight: 700; padding: 6px 12px; cursor: pointer }
 details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); font-weight: 700 }
 .credits p { font-size: .85rem; color: var(--sub); margin: 0 0 4px }
-@media (max-width: 340px) { .open img { width: 72px; height: 54px } .two { grid-template-columns: 1fr } nav button { font-size: .9rem } }
+@media (max-width: 340px) { .open img { width: 96px; height: 72px } .two { grid-template-columns: 1fr } nav button { font-size: .9rem } }
 </style>
 </head>
 <body>
@@ -155,8 +163,8 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <ul>
       <li id="offline-state">Checking offline copy.</li>
       <li>This version: /*VERSION*/. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
-      <li>Under Animals, pick the place you are in. Tap the box next to an animal when you see it. Tap the box again to untick it.</li>
-      <li>Tap the photo or the name to read how to recognise it, and to add where you found it, how many, and a note. Back takes you to the same spot in the list.</li>
+      <li>Under Animals, pick the place you are in. Tap <b>I saw it</b> under an animal when you see it. Tap the same button again to undo.</li>
+      <li>Tap <b>Read about it</b> to see how to recognise the animal. At the bottom of that page you can add where you found it, how many, and a note. Back takes you to the same spot in the list.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
       <li>Everything is saved on this phone only. Send your list to someone under My list now and then as a backup.</li>
     </ul>
@@ -216,6 +224,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 <dialog id="detail" aria-labelledby="dtitle">
   <div class="dtop"><div class="wrap"><button class="back" id="dback" type="button">&lsaquo; Back to the list</button></div></div>
   <div class="wrap dbody" id="dbody"></div>
+  <div class="dfoot"><div class="wrap" id="dfoot"></div></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script id="data" type="application/json">/*DATA*/</script>
@@ -313,16 +322,10 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     if (saveFailed) toast('Could not save on this phone. Storage is full or blocked.');
     return x;
   }
-  function quick(a) {
-    var x = add(a); if (saveFailed) return;
-    toast('Ticked: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '.', [['Add place or note', function () { openEdit(x); }], ['Undo', function () { remove(x.id); touch(a.name); }]], a.name);
-  }
-
   function untick(a, mine) {
     function go() {
       var ids = {}; mine.forEach(function (x) { ids[x.id] = 1; });
       store.s = store.s.filter(function (x) { return !ids[x.id]; }); save(); delete state.edit[a.name]; touch(a.name);
-      toast('Unticked: ' + a.name + '.', [['Undo', function () { store.s = store.s.concat(mine); save(); touch(a.name); }]], a.name);
     }
     var detail = mine.length > 1 || mine.some(function (x) { return x.place || x.note || x.lat != null || x.n > 1; });
     if (detail) toast(a.name + ' has ' + (mine.length > 1 ? mine.length + ' sightings' : 'a place or note') + ' saved. Remove ' + (mine.length > 1 ? 'them' : 'it') + '?', [['Yes, untick', go], ['Keep', function () {}]], a.name);
@@ -351,14 +354,17 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     if (seen) w.appendChild(el('span', 'seenline', seenText(mine)));
     else w.appendChild(el('span', 'sub', (a.sw ? a.sw + ', ' : '') + LIK[a.lik]));
     o.appendChild(w); li.appendChild(o);
-    var t = el('button', 'tick', '\u2713'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? 'Untick ' + a.name : 'Tick ' + a.name + ' as seen');
-    li.appendChild(t);
+    var acts = el('div', 'acts');
+    var t = el('button', 'tick'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? 'Seen ' + a.name + ', tap to undo' : 'I saw ' + a.name);
+    t.appendChild(el('span', 'cb', '\u2713')); t.appendChild(el('span', '', seen ? 'Seen, tap to undo' : 'I saw it'));
+    var rd = btn('read', 'Read about it', function () { openDetail(a.name); }); rd.setAttribute('aria-label', 'Read about ' + a.name);
+    acts.appendChild(t); acts.appendChild(rd); li.appendChild(acts);
     o.addEventListener('click', function () { openDetail(a.name); });
-    t.addEventListener('click', function () { if (seen) untick(a, mine); else quick(a); });
+    t.addEventListener('click', function () { if (seen) untick(a, mine); else add(a); });
     return li;
   }
 
-  var dlg = document.getElementById('detail'), dbody = document.getElementById('dbody');
+  var dlg = document.getElementById('detail'), dbody = document.getElementById('dbody'), dfoot = document.getElementById('dfoot');
   function renderDetail(keep) {
     var a = BYNAME[state.detail]; if (!a) return;
     var top = keep ? dlg.scrollTop : 0, mine = sightingsOf(a.name), b = dbody;
@@ -366,12 +372,6 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     if (a.img) { var im = el('img'); im.src = a.img; im.alt = 'Photo of ' + a.name; im.width = 320; im.height = 240; b.appendChild(im); }
     var h = el('h2', '', a.name); h.id = 'dtitle'; b.appendChild(h);
     b.appendChild(el('p', 'sub', (a.sw ? 'Swahili: ' + a.sw + '. ' : '') + LIK[a.lik].charAt(0).toUpperCase() + LIK[a.lik].slice(1) + '. Found in: ' + a.parks.split('').map(function (p) { return PARKS[p]; }).join(', ') + '.'));
-    var big = btn('btn main big' + (mine.length ? ' on' : ''), mine.length ? '\u2713 ' + seenText(mine) + '. Tap to untick' : 'I saw it', function () { if (mine.length) untick(a, mine); else add(a); });
-    big.id = 'dsaw'; b.appendChild(big);
-    if (mine.length) { b.appendChild(el('h3', '', 'Your sightings (' + mine.length + ')')); mine.forEach(function (x) { b.appendChild(sightRow(x, false)); }); }
-    var editing = null; mine.forEach(function (x) { if (x.id === state.edit[a.name]) editing = x; });
-    if (editing) b.appendChild(form(a, editing, mine.length));
-    else { var d = el('details'); d.appendChild(el('summary', '', mine.length ? 'Add another sighting' : 'Add where, how many or a note')); d.appendChild(form(a, null, mine.length)); b.appendChild(d); }
     [['How to recognise it', a.id], ['Where and when', a.where], ['Look-alikes', a.tell], ['Male or female', a.sexes], ['Young', a.young], ['Sound', a.sound]].forEach(function (r) {
       if (r[1]) { b.appendChild(el('h3', '', r[0])); b.appendChild(el('p', '', r[1])); }
     });
@@ -380,6 +380,12 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
       var p = el('p', '', a.extract + ' ');
       var l = el('a', '', 'Wikipedia'); l.href = a.page; l.target = '_blank'; l.rel = 'noopener'; p.appendChild(l); b.appendChild(p);
     }
+    if (mine.length) { b.appendChild(el('h3', '', 'Your sightings (' + mine.length + ')')); mine.forEach(function (x) { b.appendChild(sightRow(x, false)); }); }
+    var editing = null; mine.forEach(function (x) { if (x.id === state.edit[a.name]) editing = x; });
+    if (editing) b.appendChild(form(a, editing, mine.length));
+    else { var d = el('details'); d.appendChild(el('summary', '', mine.length ? 'Add another sighting' : 'Add where, how many or a note')); d.appendChild(form(a, null, mine.length)); b.appendChild(d); }
+    var big = btn('btn main big' + (mine.length ? ' on' : ''), mine.length ? '\u2713 ' + seenText(mine) + '. Tap to undo' : 'I saw it', function () { if (mine.length) untick(a, mine); else add(a); });
+    big.id = 'dsaw'; dfoot.textContent = ''; dfoot.appendChild(big);
     var c = el('div', 'btnrow'); c.appendChild(btn('btn', 'Back to the list', goBack)); b.appendChild(c);
     dlg.scrollTop = top;
   }
@@ -480,7 +486,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     function tr(k, v) { var r = el('tr'); var h = el('th', '', k); h.scope = 'row'; r.appendChild(h); r.appendChild(el('td', '', v)); st.appendChild(r); }
     gorder.forEach(function (g) { tr(g, (groups[g] || 0) + ' of ' + gtot[g]); });
     ['T', 'S', 'N', 'M'].forEach(function (p) { tr('Seen in ' + PARKS[p], String(Object.keys(perPark[p] || {}).length)); });
-    if (!store.s.length) { ll.appendChild(el('p', 'empty', 'Nothing ticked yet. Go to Animals and tap the box next to one you have seen.')); return; }
+    if (!store.s.length) { ll.appendChild(el('p', 'empty', 'Nothing ticked yet. Go to Animals and tap I saw it under one you have seen.')); return; }
     var byDay = {}, days = [];
     store.s.slice().sort(function (a, b) { return (b.d + b.t).localeCompare(a.d + a.t); }).forEach(function (x) { if (!byDay[x.d]) { byDay[x.d] = []; days.push(x.d); } byDay[x.d].push(x); });
     days.forEach(function (d) {
