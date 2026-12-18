@@ -63,6 +63,7 @@ textarea { resize: vertical }
 .open b, .open span { display: block }
 .open .sub { font-size: .9rem }
 .open .seenline { font-size: .9rem; color: var(--ok); font-weight: 700 }
+.jump { margin-top: 8px }
 .tick { width: 48px; height: 48px; border: 2px solid var(--ctl); border-radius: 2px; background: var(--bg); color: transparent; font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 }
 .tick[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: var(--bg) }
 .body { grid-column: 1 / -1; padding: 4px 0 20px }
@@ -82,6 +83,7 @@ th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(
 td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0 }
 .empty { color: var(--sub); padding: 24px 0 }
 #toast { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9; max-width: 696px; margin: 0 auto; padding: 10px 14px; border-radius: 2px; background: var(--fg); color: var(--bg); font-weight: 700 }
+#toast.top { bottom: auto; top: calc(56px + env(safe-area-inset-top, 0px)) }
 #toast .btnrow { margin-top: 4px }
 #toast button { min-height: 44px; border: 1px solid var(--bg); border-radius: 2px; background: none; color: var(--bg); font-family: var(--sans); font-size: 1rem; font-weight: 700; padding: 6px 12px; cursor: pointer }
 details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); font-weight: 700 }
@@ -152,7 +154,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <h2 style="margin-top:0">How to use it</h2>
     <ul>
       <li id="offline-state">Checking offline copy.</li>
-      <li>This version: 18 Dec 2026 07:20, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
+      <li>This version: 18 Dec 2026 07:25, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
       <li>Under Animals, pick the place you are in. Tap the box next to an animal to tick it. Tap the box again to untick it.</li>
       <li>Tap the animal's name to read how to recognise it, and to add where you found it, how many, and a note.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
@@ -254,10 +256,11 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
   }
 
   var toastEl = document.getElementById('toast'), toastT;
-  function toast(text, actions) {
-    toastEl.textContent = ''; toastEl.appendChild(el('div', '', text));
+  function toast(text, actions, near) {
+    toastEl.textContent = ''; toastEl.className = ''; toastEl.appendChild(el('div', '', text));
     if (actions) { var r = el('div', 'btnrow'); actions.forEach(function (a) { r.appendChild(btn('', a[0], function () { toastEl.hidden = true; a[1](); })); }); toastEl.appendChild(r); }
-    toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, actions ? 8000 : 4000);
+    toastEl.hidden = false; clearTimeout(toastT);
+    var avoid = near && ROWS[near]; if (avoid && avoid.getBoundingClientRect().top + 76 > toastEl.getBoundingClientRect().top) toastEl.className = 'top'; toastT = setTimeout(function () { toastEl.hidden = true; }, actions ? 8000 : 4000);
   }
 
   function describe(x) {
@@ -279,7 +282,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     var row = el('div', 'btnrow'); row.style.marginTop = '4px';
     var ed = btn('btn', 'Change', function () { openEdit(x); }); ed.setAttribute('aria-label', 'Change sighting of ' + x.a + ' on ' + nice(x.d));
     var del = btn('btn', 'Delete', function () {
-      if (del.dataset.sure) { remove(x.id); refresh(); toast('Deleted: ' + x.a + '.'); }
+      if (del.dataset.sure) { remove(x.id); touch(x.a); toast('Deleted: ' + x.a + '.'); }
       else { del.dataset.sure = '1'; del.textContent = 'Tap again to delete'; setTimeout(function () { delete del.dataset.sure; del.textContent = 'Delete'; }, 4000); }
     });
     del.setAttribute('aria-label', 'Delete sighting of ' + x.a + ' on ' + nice(x.d));
@@ -289,42 +292,54 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 
   function openEdit(x) {
     state.open[x.a] = true; state.edit[x.a] = x.id;
-    if (state.tab !== 'guide') show('guide'); else renderGuide();
+    if (state.tab !== 'guide') show('guide'); else touch(x.a);
     var f = document.getElementById('form-' + x.id);
     if (f) { f.scrollIntoView({ block: 'center' }); var p = f.querySelector('input[type=text]'); if (p) p.focus({ preventScroll: true }); }
   }
 
   function quick(a) {
     var x = { id: uid(), a: a.name, d: today(), t: nowTime(), p: store.place || '', n: 1, place: '', note: '', who: store.me || '' };
-    store.s.push(x); save(); refresh();
+    store.s.push(x); save(); touch(a.name);
     if (saveFailed) { toast('Could not save on this phone. Storage is full or blocked.'); return; }
-    toast('Ticked: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '.', [['Add place or note', function () { openEdit(x); }], ['Undo', function () { remove(x.id); refresh(); }]]);
+    toast('Ticked: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '.', [['Add place or note', function () { openEdit(x); }], ['Undo', function () { remove(x.id); touch(a.name); }]], a.name);
   }
 
   function untick(a, mine) {
     function go() {
       var ids = {}; mine.forEach(function (x) { ids[x.id] = 1; });
-      store.s = store.s.filter(function (x) { return !ids[x.id]; }); save(); delete state.edit[a.name]; refresh();
-      toast('Unticked: ' + a.name + '.', [['Undo', function () { store.s = store.s.concat(mine); save(); refresh(); }]]);
+      store.s = store.s.filter(function (x) { return !ids[x.id]; }); save(); delete state.edit[a.name]; touch(a.name);
+      toast('Unticked: ' + a.name + '.', [['Undo', function () { store.s = store.s.concat(mine); save(); touch(a.name); }]], a.name);
     }
     var detail = mine.length > 1 || mine.some(function (x) { return x.place || x.note || x.lat != null || x.n > 1; });
-    if (detail) toast(a.name + ' has ' + (mine.length > 1 ? mine.length + ' sightings' : 'a place or note') + ' saved. Remove ' + (mine.length > 1 ? 'them' : 'it') + '?', [['Yes, untick', go], ['Keep', function () {}]]);
+    if (detail) toast(a.name + ' has ' + (mine.length > 1 ? mine.length + ' sightings' : 'a place or note') + ' saved. Remove ' + (mine.length > 1 ? 'them' : 'it') + '?', [['Yes, untick', go], ['Keep', function () {}]], a.name);
     else go();
+  }
+
+  var ROWS = {}, TOC = [];
+  function updateToc() { TOC.forEach(function (t) { t.span.textContent = '(' + t.items.filter(function (a) { return isSeen(a.name); }).length + ' of ' + t.items.length + ')'; }); }
+  function touch(name) {
+    updateCount();
+    if (state.tab !== 'guide') { refresh(); return; }
+    var old = ROWS[name];
+    if (!old || !old.isConnected) { renderGuide(); return; }
+    var n = row(BYNAME[name]); old.replaceWith(n); updateToc();
+    if (!state.open[name] && n.getBoundingClientRect().top < 52) n.scrollIntoView();
   }
 
   function row(a) {
     var li = el('li'), mine = sightingsOf(a.name), seen = mine.length > 0;
+    ROWS[a.name] = li;
     var o = el('button', 'open'); o.type = 'button'; o.setAttribute('aria-expanded', String(!!state.open[a.name]));
     var th = el('img'); th.src = a.img || ''; th.alt = ''; th.loading = 'lazy'; th.width = 72; th.height = 54; if (a.img) o.appendChild(th);
     var w = el('span');
     w.appendChild(el('b', '', a.name));
-    w.appendChild(el('span', 'sub', (a.sw ? a.sw + ', ' : '') + LIK[a.lik]));
     if (seen) { var last = mine[mine.length - 1]; w.appendChild(el('span', 'seenline', 'Seen ' + nice(last.d) + (PARKS[last.p] ? ', ' + PARKS[last.p] : '') + (mine.length > 1 ? ' (' + mine.length + ' times)' : ''))); }
+    else w.appendChild(el('span', 'sub', (a.sw ? a.sw + ', ' : '') + LIK[a.lik]));
     o.appendChild(w); li.appendChild(o);
     var t = el('button', 'tick', '✓'); t.type = 'button'; t.setAttribute('aria-pressed', String(seen)); t.setAttribute('aria-label', seen ? 'Untick ' + a.name : 'Tick ' + a.name + ' as seen');
     li.appendChild(t);
     var body = null;
-    function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine); li.appendChild(body); } if (body) body.hidden = !v; }
+    function setOpen(v) { state.open[a.name] = v; o.setAttribute('aria-expanded', String(v)); if (v && !body) { body = build(a, mine); li.appendChild(body); } if (body) body.hidden = !v; if (!v && li.getBoundingClientRect().top < 52) li.scrollIntoView(); }
     o.addEventListener('click', function () { setOpen(!state.open[a.name]); });
     t.addEventListener('click', function () { if (seen) untick(a, mine); else quick(a); });
     if (state.open[a.name]) setOpen(true);
@@ -382,7 +397,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     var note = el('textarea'); note.rows = 2; note.value = editing ? editing.note : ''; field('Note', note);
     var rowb = el('div', 'btnrow');
     var ok = el('button', 'btn main', editing ? 'Save changes' : 'Save sighting'); ok.type = 'submit'; rowb.appendChild(ok);
-    if (editing) rowb.appendChild(btn('btn', 'Cancel', function () { delete state.edit[a.name]; refresh(); }));
+    if (editing) rowb.appendChild(btn('btn', 'Cancel', function () { delete state.edit[a.name]; touch(a.name); }));
     f.appendChild(rowb);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -390,7 +405,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
       x.d = date.value || today(); x.t = time.value || ''; x.p = park.value; x.n = Math.max(1, Math.round(Number(num.value)) || 1); x.place = place.value.trim(); x.note = note.value.trim();
       if (pos) { x.lat = pos.lat; x.lon = pos.lon; }
       if (!editing) store.s.push(x);
-      save(); delete state.edit[a.name]; state.open[a.name] = false; refresh();
+      save(); delete state.edit[a.name]; state.open[a.name] = false; touch(a.name);
       toast(saveFailed ? 'Could not save on this phone. Storage is full or blocked.' : 'Saved: ' + a.name + (PARKS[x.p] ? ', ' + PARKS[x.p] : '') + '. It is in My list.');
     });
     return f;
@@ -398,7 +413,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 
   var list = document.getElementById('list');
   function renderGuide() {
-    list.textContent = '';
+    list.textContent = ''; ROWS = {}; TOC = [];
     var q = state.q.toLowerCase().trim(), groups = [], by = {}, n = 0;
     DATA.forEach(function (a) {
       if (!state.edit[a.name]) {
@@ -412,14 +427,16 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     if (!n) { list.appendChild(el('p', 'empty', 'No animals match. Clear the search, or pick All places.')); return; }
     var order = { c: 0, l: 1, r: 2 }, heads = [];
     if (!q && groups.length > 1) {
-      var th = el('h2', '', 'Groups'); th.id = 'toc-h'; list.appendChild(th);
-      var toc = el('ul', 'toc'); toc.setAttribute('aria-labelledby', 'toc-h');
+      var jump = el('details', 'jump'); jump.appendChild(el('summary', '', 'Jump to a group')); jump.open = !!state.jump;
+      jump.addEventListener('toggle', function () { state.jump = jump.open; });
+      var toc = el('ul', 'toc');
       groups.forEach(function (g, i) {
         var li = el('li'), got = by[g].filter(function (a) { return isSeen(a.name); }).length;
         var b = btn('', g + ' ', function () { heads[i].scrollIntoView(); heads[i].focus({ preventScroll: true }); });
-        b.appendChild(el('span', '', '(' + got + ' of ' + by[g].length + ')')); li.appendChild(b); toc.appendChild(li);
+        var sp = el('span', '', '(' + got + ' of ' + by[g].length + ')'); TOC.push({ span: sp, items: by[g] });
+        b.appendChild(sp); li.appendChild(b); toc.appendChild(li);
       });
-      list.appendChild(toc);
+      jump.appendChild(toc); list.appendChild(jump);
     }
     groups.forEach(function (g) {
       var h = el('h2', '', g); h.tabIndex = -1; heads.push(h); list.appendChild(h);
@@ -550,6 +567,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
   } else { os.textContent = 'This browser cannot save an offline copy. Keep the tab open.'; }
 
   document.querySelectorAll('#parkchips button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.park === store.place)); });
+  document.getElementById('hint').hidden = store.s.length > 0;
   show('guide');
 })();
 </script>
