@@ -594,7 +594,10 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
     function swap() { var t = document.activeElement && document.activeElement.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') setTimeout(swap, 5000); else location.reload(); }
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadSW && !reloaded) { reloaded = true; swap(); } });
-    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      return navigator.serviceWorker.ready;
+    }).then(function () {
       os.textContent = 'Offline copy saved on this phone. It opens with no signal.';
     }, function () { os.textContent = 'Could not save an offline copy. Reload once with internet.'; });
   } else { os.textContent = 'This browser cannot save an offline copy. Keep the tab open.'; }

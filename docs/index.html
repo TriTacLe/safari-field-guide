@@ -162,7 +162,7 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     <h2 style="margin-top:0">How to use it</h2>
     <ul>
       <li id="offline-state">Checking offline copy.</li>
-      <li>This version: 18 Dec 2026 19:56, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
+      <li>This version: 18 Dec 2026 21:26, 357 animals. When a newer one exists and the phone has internet, the app fetches it and reloads by itself.</li>
       <li>Under Animals, pick the place you are in. Tap <b>I saw it</b> under an animal when you see it. Tap the same button again to undo.</li>
       <li>Tap <b>Read about it</b> to see how to recognise the animal. At the bottom of that page you can add where you found it, how many, and a note. Back takes you to the same spot in the list.</li>
       <li>"Use my location" works with no signal. It needs open sky and can take a minute.</li>
@@ -594,7 +594,10 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
     var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
     function swap() { var t = document.activeElement && document.activeElement.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') setTimeout(swap, 5000); else location.reload(); }
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadSW && !reloaded) { reloaded = true; swap(); } });
-    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      return navigator.serviceWorker.ready;
+    }).then(function () {
       os.textContent = 'Offline copy saved on this phone. It opens with no signal.';
     }, function () { os.textContent = 'Could not save an offline copy. Reload once with internet.'; });
   } else { os.textContent = 'This browser cannot save an offline copy. Keep the tab open.'; }
